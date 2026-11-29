@@ -41,3 +41,6 @@
 - [x] Criar página inicialmente vazia, filtros removíveis de indicadores/preço, grupos/setores e combinação de regras.
 - [x] Buscar históricos reais em lotes, calcular variações por período e sequências de pregões, sem usar preços simulados.
 - [x] Ranquear resultados; 17 testes passaram e busca autenticada confirmou 693 resultados por P/L e quedas reais em 2 de 4 seguradoras, sem erros, em desktop/tablet/celular.
+
+# Leitura da análise de mercado
+- [x] Fonte ajustável e leitura por voz com velocidade, pausa e parada; 2 testes passaram e janela TAEE4 autenticada verificada em desktop/celular. Ciclo de voz validado com instrumentação; áudio real não pôde ser ouvido porque o navegador de teste não possui vozes instaladas, e a mensagem de indisponibilidade foi confirmada.

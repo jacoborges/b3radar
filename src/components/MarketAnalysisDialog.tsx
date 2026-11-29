@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import ReactMarkdown from "react-markdown";
-import { HelpCircle, Loader2, RefreshCw } from "lucide-react";
+import { HelpCircle, Loader2, RefreshCw, Minus, Plus, Volume2, Pause, Play, Square } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,6 +10,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAssistedReading } from "@/hooks/use-assisted-reading";
 import {
   analyzeMarketView,
   type MarketAnalysisResult,
@@ -27,6 +29,7 @@ const FAIXAS: { key: Exclude<Recomendacao, null>; label: string; cls: string }[]
   { key: "NEUTRO", label: "Neutro", cls: "bg-muted-foreground/50" },
   { key: "COMPRA", label: "Compra", cls: "bg-primary/80" },
 ];
+const TEXT_SIZES = ["text-sm", "text-base", "text-lg", "text-xl", "text-2xl"];
 
 function Termometro({ rec }: { rec: Recomendacao }) {
   return (
@@ -69,6 +72,9 @@ export function MarketAnalysisDialog({ ticker, nome, setor }: Props) {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<MarketAnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [fontSize, setFontSize] = useState(0);
+  const textRef = useRef<HTMLDivElement>(null);
+  const reading = useAssistedReading(open && !loading, result?.content);
 
   useEffect(() => {
     setResult(null);
@@ -99,7 +105,9 @@ export function MarketAnalysisDialog({ ticker, nome, setor }: Props) {
 
   return (
     <>
-      <button
+      <Button
+        variant="ghost"
+        size="icon"
         type="button"
         onClick={openDialog}
         title="Análise do mercado (IA)"
@@ -107,11 +115,11 @@ export function MarketAnalysisDialog({ ticker, nome, setor }: Props) {
         className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
       >
         <HelpCircle className="h-3.5 w-3.5" />
-      </button>
+      </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl border-border/60">
-          <DialogHeader>
+        <DialogContent className="flex max-w-2xl flex-col overflow-hidden border-border/60">
+          <DialogHeader className="shrink-0 pr-6">
             <DialogTitle className="text-lg">
               Análise do mercado — <span className="font-mono text-primary">{ticker}</span>
             </DialogTitle>
@@ -119,9 +127,26 @@ export function MarketAnalysisDialog({ ticker, nome, setor }: Props) {
               Modelo de negócio, perenidade, lucro e efetividade da operação, com termômetro
               de recomendação.
             </DialogDescription>
+            <div className="flex flex-wrap items-center gap-2 pt-2 text-left">
+              <div className="flex items-center gap-1" role="group" aria-label="Tamanho do texto">
+                <Button variant="outline" size="icon" title="Reduzir fonte" aria-label="Reduzir fonte" disabled={fontSize === 0} onClick={() => setFontSize(size => Math.max(0, size - 1))}><Minus /></Button>
+                <span className="w-10 text-center text-xs tabular-nums text-muted-foreground">{[100, 114, 129, 143, 171][fontSize]}%</span>
+                <Button variant="outline" size="icon" title="Aumentar fonte" aria-label="Aumentar fonte" disabled={fontSize === TEXT_SIZES.length - 1} onClick={() => setFontSize(size => Math.min(TEXT_SIZES.length - 1, size + 1))}><Plus /></Button>
+              </div>
+              <Button variant="outline" size="icon" title={reading.state === "reading" ? "Pausar leitura" : reading.state === "paused" ? "Retomar leitura" : "Ouvir análise"} aria-label={reading.state === "reading" ? "Pausar leitura" : reading.state === "paused" ? "Retomar leitura" : "Ouvir análise"} disabled={!reading.supported || loading || !result?.content} onClick={() => reading.state === "reading" ? reading.pause() : reading.play(textRef.current?.innerText ?? "")}>
+                {reading.state === "reading" ? <Pause /> : reading.state === "paused" ? <Play /> : <Volume2 />}
+              </Button>
+              <Button variant="ghost" size="icon" title="Parar leitura" aria-label="Parar leitura" disabled={reading.state === "idle"} onClick={reading.stop}><Square /></Button>
+              <Select value={String(reading.rate)} onValueChange={value => reading.changeRate(Number(value))} disabled={!reading.supported}>
+                <SelectTrigger className="w-24" aria-label="Velocidade da fala" title="Velocidade da fala"><SelectValue /></SelectTrigger>
+                <SelectContent>{[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map(speed => <SelectItem key={speed} value={String(speed)}>{String(speed).replace(".", ",")}×</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            {!reading.supported && <p className="text-xs text-muted-foreground">Leitura por voz indisponível neste navegador.</p>}
+            {reading.error && <p role="status" className="text-xs text-destructive">{reading.error}</p>}
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain">
             <Termometro rec={result?.recomendacao ?? null} />
 
             {loading && (
@@ -138,7 +163,7 @@ export function MarketAnalysisDialog({ ticker, nome, setor }: Props) {
             )}
 
             {!loading && result?.content && (
-              <div className="prose prose-sm prose-invert max-w-none text-sm leading-relaxed">
+              <div ref={textRef} className={`prose prose-invert max-w-none break-words leading-relaxed ${TEXT_SIZES[fontSize]} [&_p]:mb-3 [&_li]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_table]:block [&_table]:overflow-x-auto`}>
                 <ReactMarkdown>{result.content}</ReactMarkdown>
               </div>
             )}
