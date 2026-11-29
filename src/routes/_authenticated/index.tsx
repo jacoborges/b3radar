@@ -6,7 +6,7 @@ import { listPortfolios } from "@/lib/portfolio.functions";
 import { ProviderUsageLine, PROVIDER_LABEL } from "@/components/ProviderUsageLine";
 import {
   RefreshCw,
-  
+  Search,
   Settings,
   TrendingUp,
   TrendingDown,
@@ -397,6 +397,12 @@ function HomePage() {
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+              <Button asChild variant="outline" className="shrink-0 gap-1.5 border-border/60 bg-input/60 px-2.5">
+                <Link to="/busca-avancada" aria-label="Busca Avançada">
+                  <Search className="h-4 w-4" />
+                  <span>Busca Avançada</span>
+                </Link>
+              </Button>
               <Button
                 variant="outline"
                 className="shrink-0 border-border/60 bg-input/60"

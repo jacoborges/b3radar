@@ -36,3 +36,8 @@
 - [x] Adicionar seleção de todos os indicadores fundamentalistas sem repetições e compartilhar a configuração nas demais listas de ativos.
 - [x] Testar seleção, persistência, cabeçalho fixo e navegação entre listas (Carteira e Simulador preenchidos, seleção preservada após recarregar, celular sem ultrapassar margens).
 - [x] Exportar carteira em PDF
+
+# Busca Avançada
+- [x] Criar página inicialmente vazia, filtros removíveis de indicadores/preço, grupos/setores e combinação de regras.
+- [x] Buscar históricos reais em lotes, calcular variações por período e sequências de pregões, sem usar preços simulados.
+- [x] Ranquear resultados; 17 testes passaram e busca autenticada confirmou 693 resultados por P/L e quedas reais em 2 de 4 seguradoras, sem erros, em desktop/tablet/celular.
