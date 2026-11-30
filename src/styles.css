@@ -34,6 +34,7 @@
   --color-dividend: var(--dividend);
   --color-jcp: var(--jcp);
   --color-selic: var(--selic);
+  --color-contribution: var(--contribution);
 }
 
 :root {
@@ -64,6 +65,7 @@
   --dividend: oklch(0.78 0.14 180);
   --jcp: oklch(0.72 0.15 260);
   --selic: oklch(0.82 0.15 85);
+  --contribution: oklch(0.74 0.15 250);
 }
 
 @layer base {
