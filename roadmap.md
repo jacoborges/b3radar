@@ -3,6 +3,7 @@
 - [x] Testar os critérios e verificar a seleção nas telas autenticadas.
 
 # Carteira: vendas e histórico
+- [x] Adicionar aumentar/reduzir fonte no cabeçalho da movimentação e salvar por conta neste navegador; 14 testes passaram, tamanho real e restauração após recarregar verificados na carteira autenticada, celular no tamanho máximo sem ultrapassar margens e controles fixos acessíveis. Build OK.
 - [x] Abrir movimentação em pop-up com detalhes mensais e saldo de vendas menos aportes mais proventos recebidos, em reais e percentual; 30 testes passaram e carteira autenticada verificada em desktop/celular, incluindo mês individual, últimos meses e fechamento por Esc. Build OK.
 - [x] Movimentação da carteira totaliza aportes e vendas por mês/ano na linha; título abre lista completa agrupada e círculos abrem o mês escolhido. 10 testes passaram; carteira autenticada confirmou 5 meses, 15 operações em ordem cronológica e telas grande/pequena. Build OK.
 - [x] Acrescentar linha de aportes mensais abaixo dos resultados; 11 testes passaram e carteira autenticada confirmou valores, detalhes de compras e troca de ano em duas larguras de janela.

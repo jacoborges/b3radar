@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, TrendingUp } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, TrendingUp, Minus, Plus } from "lucide-react";
+import { useRouteContext } from "@tanstack/react-router";
+import { useMovementFont } from "@/hooks/use-movement-font";
+import { MOVEMENT_FONT_LEVELS } from "@/lib/movement-font";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { ContributionLot } from "@/lib/portfolio-contributions";
@@ -16,6 +19,9 @@ export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoad
   positions: Array<{ ticker: string; dividends: Array<Omit<MovementPayout, "ticker">> }>;
   payoutsLoading: boolean; payoutsIncomplete: boolean;
 }) {
+  const { user } = useRouteContext({ from: "/_authenticated" });
+  const [fontLevel, setFontLevel] = useMovementFont(user.id);
+  const font = MOVEMENT_FONT_LEVELS[fontLevel] ?? MOVEMENT_FONT_LEVELS[0];
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   const report = useMemo(() => portfolioMovementReport(lots, sales, positions.flatMap(p => p.dividends.map(d => ({ ...d, ticker: p.ticker }))), today), [lots, sales, positions, today]);
   const { months, totalContributed, totalSold } = report;
@@ -72,8 +78,13 @@ export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoad
           <DialogHeader className="shrink-0 border-b border-border p-4 pr-12 text-left sm:p-6 sm:pr-12">
             <DialogTitle>Movimentação da carteira</DialogTitle>
             <DialogDescription>{open === "all" ? "Todo o período" : open ? monthLabel(open) : ""} · Aportes e vendas por mês</DialogDescription>
+            <div className="flex items-center gap-2 pt-2" role="group" aria-label="Tamanho do texto">
+              <Button variant="outline" size="icon" className="h-8 w-8" title="Reduzir fonte" aria-label="Reduzir fonte" disabled={fontLevel === 0} onClick={() => setFontLevel(fontLevel - 1)}><Minus className="h-4 w-4" /></Button>
+              <span className="w-12 text-center text-xs tabular-nums text-muted-foreground" aria-live="polite">{font.percent}%</span>
+              <Button variant="outline" size="icon" className="h-8 w-8" title="Aumentar fonte" aria-label="Aumentar fonte" disabled={fontLevel === MOVEMENT_FONT_LEVELS.length - 1} onClick={() => setFontLevel(fontLevel + 1)}><Plus className="h-4 w-4" /></Button>
+            </div>
           </DialogHeader>
-          <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
+          <div className={`min-h-0 overflow-y-auto break-words p-4 sm:p-6 ${font.className}`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs tabular-nums">
                 <div className="text-contribution">Total aportado<strong className="block text-sm">{brl(selectedSummary?.totalContributed ?? 0)}</strong></div>
@@ -108,7 +119,7 @@ export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoad
                 const purchase = event.kind === "purchase";
                 return (
                   <li key={index} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border/30 pb-2 last:border-0">
-                    <div className="min-w-0">
+                    <div className="min-w-0 max-w-full">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <time dateTime={event.date} className="text-muted-foreground">{dateLabel(event.date)}</time>
                         <span className={`flex items-center gap-1 ${purchase ? "text-contribution" : "text-destructive"}`}>{purchase ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}{purchase ? "Aporte" : "Venda"}</span>
