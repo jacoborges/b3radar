@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, TrendingUp, Minus, Plus } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, TrendingUp, Minus, Plus, ChartNoAxesCombined } from "lucide-react";
 import { useRouteContext } from "@tanstack/react-router";
 import { useMovementFont } from "@/hooks/use-movement-font";
 import { MOVEMENT_FONT_LEVELS } from "@/lib/movement-font";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { ContributionLot } from "@/lib/portfolio-contributions";
-import { portfolioMovementReport, type MovementSale, type MovementPayout } from "@/lib/portfolio-movements";
+import { portfolioMovementReport, type MovementSale } from "@/lib/portfolio-movements";
+import type { EvolutionPosition } from "@/lib/portfolio-evolution";
+import { PortfolioEvolutionChart } from "@/components/PortfolioEvolutionChart";
 
 const brl = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const compact = (value: number) => value.toLocaleString("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
@@ -16,7 +18,7 @@ const monthLabel = (key: string) => `${MONTHS[Number(key.slice(5, 7)) - 1]} / ${
 
 export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoading, payoutsIncomplete }: {
   lots: ContributionLot[]; sales: MovementSale[];
-  positions: Array<{ ticker: string; dividends: Array<Omit<MovementPayout, "ticker">> }>;
+  positions: EvolutionPosition[];
   payoutsLoading: boolean; payoutsIncomplete: boolean;
 }) {
   const { user } = useRouteContext({ from: "/_authenticated" });
@@ -27,6 +29,8 @@ export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoad
   const { months, totalContributed, totalSold } = report;
   const [open, setOpen] = useState<string | null>(null);
   const [showProfit, setShowProfit] = useState(false);
+  const [showGraph, setShowGraph] = useState(false);
+  const saleResults = useMemo(() => new Map(positions.flatMap(p => p.realizedSales.map(s => [s.id, s] as const))), [positions]);
   const displayedMonths = open === "all" ? months : months.filter(month => month.key === open);
   const selectedSummary = open === "all" ? report : displayedMonths[0];
   const resultLabel = (profit: number, pct: number | null) => `${brl(profit)} · ${pct === null ? "— (sem aportes)" : `${pct > 0 ? "+" : ""}${pct.toLocaleString("pt-BR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`}`;
@@ -78,13 +82,17 @@ export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoad
           <DialogHeader className="shrink-0 border-b border-border p-4 pr-12 text-left sm:p-6 sm:pr-12">
             <DialogTitle>Movimentação da carteira</DialogTitle>
             <DialogDescription>{open === "all" ? "Todo o período" : open ? monthLabel(open) : ""} · Aportes e vendas por mês</DialogDescription>
-            <div className="flex items-center gap-2 pt-2" role="group" aria-label="Tamanho do texto">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div className="flex items-center gap-2" role="group" aria-label="Tamanho do texto">
               <Button variant="outline" size="icon" className="h-8 w-8" title="Reduzir fonte" aria-label="Reduzir fonte" disabled={fontLevel === 0} onClick={() => setFontLevel(fontLevel - 1)}><Minus className="h-4 w-4" /></Button>
               <span className="w-12 text-center text-xs tabular-nums text-muted-foreground" aria-live="polite">{font.percent}%</span>
               <Button variant="outline" size="icon" className="h-8 w-8" title="Aumentar fonte" aria-label="Aumentar fonte" disabled={fontLevel === MOVEMENT_FONT_LEVELS.length - 1} onClick={() => setFontLevel(fontLevel + 1)}><Plus className="h-4 w-4" /></Button>
             </div>
+              <Button variant={showGraph ? "secondary" : "outline"} size="sm" aria-pressed={showGraph} onClick={() => setShowGraph(value => !value)}><ChartNoAxesCombined className="h-4 w-4" />{showGraph ? "Ver movimentações" : "Ver gráfico evolutivo"}</Button>
+            </div>
           </DialogHeader>
           <div className={`min-h-0 overflow-y-auto break-words p-4 sm:p-6 ${font.className}`}>
+            {showGraph ? <PortfolioEvolutionChart lots={lots} positions={positions} today={today} unavailable={resultUnavailable} /> : <>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs tabular-nums">
                 <div className="text-contribution">Total aportado<strong className="block text-sm">{brl(selectedSummary?.totalContributed ?? 0)}</strong></div>
@@ -117,6 +125,7 @@ export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoad
             <ol className="space-y-2">
               {month.events.map((event, index) => {
                 const purchase = event.kind === "purchase";
+                const saleReturn = event.saleId ? saleResults.get(event.saleId) : undefined;
                 return (
                   <li key={index} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border/30 pb-2 last:border-0">
                     <div className="min-w-0 max-w-full">
@@ -126,6 +135,13 @@ export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoad
                         <strong>{event.ticker}</strong>
                       </div>
                       <p className="mt-1 text-muted-foreground">{event.quantity.toLocaleString("pt-BR", { maximumFractionDigits: 6 })} ações × {brl(event.price)}</p>
+                      {!purchase && <div className="mt-2 space-y-1">
+                        {resultUnavailable || !saleReturn ? <p className="text-muted-foreground">Retorno da venda indisponível até carregar o histórico completo.</p> : <>
+                          <p className="text-muted-foreground">Custo vendido: {brl(saleReturn.cost)} · Resultado da venda: {brl(saleReturn.realized)}</p>
+                          <p className="text-muted-foreground">Dividendos + JCP proporcionais durante a posse: {brl(saleReturn.payouts)}</p>
+                          <p className={`font-semibold tabular-nums ${saleReturn.totalReturn >= 0 ? "text-success" : "text-destructive"}`}>Retorno da venda com proventos: {resultLabel(saleReturn.totalReturn, saleReturn.returnPct)}</p>
+                        </>}
+                      </div>}
                     </div>
                     <strong className={`tabular-nums ${purchase ? "text-contribution" : "text-destructive"}`}>{brl(event.amount)}</strong>
                   </li>
@@ -141,6 +157,8 @@ export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoad
             </div>}
           </div>
         ))}
+            <p className="mt-4 text-xs text-muted-foreground">Retorno por venda = (valor vendido − custo médio das ações vendidas + dividendos e JCP proporcionais recebidos até a venda) ÷ custo vendido. Proventos rateados pelas ações vendidas, em ordem de compra, sem repetição entre vendas; pagamentos posteriores permanecem no mês de recebimento, fora do retorno daquela venda. Valores brutos, sem impostos e taxas.</p>
+            </>}
           </div>
         </DialogContent>
       </Dialog>
