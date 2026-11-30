@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { portfolioMovements } from "./portfolio-movements";
+import { monthlyPortfolioMovements, portfolioMovements } from "./portfolio-movements";
 
 describe("Movimentação da carteira", () => {
   const lots = [
@@ -30,5 +30,24 @@ describe("Movimentação da carteira", () => {
   });
   it("retorna totais zerados para uma carteira vazia", () => {
     expect(portfolioMovements([], [])).toEqual({ events: [], totalContributed: 0, totalSold: 0 });
+  });
+  it("totaliza aportes e vendas separadamente por mês/ano", () => {
+    const result = monthlyPortfolioMovements([
+      ...lots,
+      { ticker: "BBAS3", boughtAt: "2026-02-03", quantity: 20, price: 25 },
+      { ticker: "BBAS3", boughtAt: "2025-02-03", quantity: 10, price: 20 },
+    ], [...sales, { ticker: "TAEE4", soldAt: "2026-02-20", quantity: 5, price: 14 }]);
+    expect(result.months.map(month => [month.key, month.totalContributed, month.totalSold])).toEqual([
+      ["2025-02", 200, 0], ["2025-12", 1250, 0], ["2026-01", 0, 1500], ["2026-02", 630, 70],
+    ]);
+  });
+  it("mantém as compras e vendas dentro do mês em ordem cronológica", () => {
+    const result = monthlyPortfolioMovements([
+      { ticker: "TAEE4", boughtAt: "2026-02-20", quantity: 10, price: 13 },
+      { ticker: "TAEE4", boughtAt: "2026-02-01", quantity: 10, price: 12 },
+    ], [{ ticker: "TAEE4", soldAt: "2026-02-10", quantity: 5, price: 14 }]);
+    expect(result.months[0]?.events.map(event => [event.date, event.kind])).toEqual([
+      ["2026-02-01", "purchase"], ["2026-02-10", "sale"], ["2026-02-20", "purchase"],
+    ]);
   });
 });
