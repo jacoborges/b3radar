@@ -27,9 +27,9 @@ export function useMarketIndices() {
 export function MarketIndicesList({ compact = false }: { compact?: boolean }) {
   const q = useMarketIndices();
   const rows = q.data?.rows ?? [];
-  const overall = rows.filter((r) => r.score != null);
+  const overall = rows.filter((r) => r.score != null && !["ADRs", "Contexto global"].includes(r.group) && !["EWZS", "BRZU", "IBOVUSD"].includes(r.key));
   const avg = overall.length ? overall.reduce((a, r) => a + (r.score ?? 0), 0) / overall.length : null;
-  const groups = ["B3", "Setorial B3", "Exterior"] as const;
+  const groups = ["B3", "Setorial B3", "Exterior", "ADRs", "Contexto global"] as const;
 
   return (
     <div className="space-y-3">
@@ -82,7 +82,7 @@ function Row({ r, compact }: { r: MarketIndexRow; compact: boolean }) {
     <tr className="border-b border-border/30 last:border-0">
       <td className="px-3 py-2">
         <div className="flex items-center gap-1 font-medium">{r.name}<span title={r.description} className="ml-1 inline-flex cursor-help text-muted-foreground"><HelpCircle className="h-3.5 w-3.5" /></span></div>
-        {!compact && <div className="text-[11px] text-muted-foreground">{r.proxy ?? r.symbol.split(":")[1]} · {r.currency}</div>}
+        {!compact && <div className="text-[11px] text-muted-foreground">{r.proxy ?? r.symbol.split(":")[1]} · {r.key === "VIX" ? "pontos" : r.currency}{r.quotedAt && <> · referência {new Date(r.quotedAt).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</>}{r.updateMode?.startsWith("delayed") && " · com atraso"}</div>}
       </td>
       <td className="px-2 py-2 text-right tabular-nums">
         {r.value == null ? <span className="text-muted-foreground">sem dados</span> : r.value.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}
@@ -92,7 +92,7 @@ function Row({ r, compact }: { r: MarketIndexRow; compact: boolean }) {
       <td className="px-2 py-2 text-right tabular-nums">{pct(r.month)}</td>
       <td className="px-2 py-2 text-right tabular-nums">{pct(r.year)}</td>
       <td className="px-2 py-2 text-center"><Sentiment score={r.score} /></td>
-      <td className="px-2 py-2 text-right">{r.available && <PortfolioChartButton ticker={r.name} symbol={r.symbol} />}</td>
+      <td className="px-2 py-2 text-right">{r.available && r.key !== "IBOVUSD" && <PortfolioChartButton ticker={r.name} symbol={r.symbol} />}</td>
     </tr>
   );
 }

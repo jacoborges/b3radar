@@ -44,3 +44,9 @@
 
 # Leitura da análise de mercado
 - [x] Fonte ajustável e leitura por voz com velocidade, pausa e parada; 2 testes passaram e janela TAEE4 autenticada verificada em desktop/celular. Ciclo de voz validado com instrumentação; áudio real não pôde ser ouvido porque o navegador de teste não possui vozes instaladas, e a mensagem de indisponibilidade foi confirmada.
+
+# Percepção internacional nos Índices de Mercado
+- [x] Preservar os índices e acrescentar ETFs, ADRs, câmbio, volatilidade global e Ibovespa em dólar.
+- [x] Mostrar termômetro transparente, risco-país datado e fontes dos indicadores sem cotação confirmada; EMBI de 30/07/2024 identificado como histórico, fora do score.
+- [x] Quatro testes passaram; página autenticada, atualização e detalhes verificados em desktop e celular, sem erros e sem ultrapassar margens. Build OK.
+- [ ] Integrar CDS 5 anos, S&P Brazil BMI/40, Dow Jones Brazil Titans 20 ADR, DDI, curva DI, volatilidade implícita do real e ratings atuais: dependem de fontes externas confirmadas, algumas licenciadas; exibidos como indisponíveis com links de consulta, sem valores inventados.
