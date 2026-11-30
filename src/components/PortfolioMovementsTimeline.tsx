@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, ChevronDown, ChevronRight } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { ContributionLot } from "@/lib/portfolio-contributions";
-import { monthlyPortfolioMovements, type MovementSale } from "@/lib/portfolio-movements";
+import { portfolioMovementReport, type MovementSale, type MovementPayout } from "@/lib/portfolio-movements";
 
 const brl = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const compact = (value: number) => value.toLocaleString("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
@@ -10,18 +11,28 @@ const dateLabel = (date: string) => date.split("-").reverse().join("/");
 const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const monthLabel = (key: string) => `${MONTHS[Number(key.slice(5, 7)) - 1]} / ${key.slice(0, 4)}`;
 
-export function PortfolioMovementsTimeline({ lots, sales }: { lots: ContributionLot[]; sales: MovementSale[] }) {
-  const { months, totalContributed, totalSold } = useMemo(() => monthlyPortfolioMovements(lots, sales), [lots, sales]);
+export function PortfolioMovementsTimeline({ lots, sales, positions, payoutsLoading, payoutsIncomplete }: {
+  lots: ContributionLot[]; sales: MovementSale[];
+  positions: Array<{ ticker: string; dividends: Array<Omit<MovementPayout, "ticker">> }>;
+  payoutsLoading: boolean; payoutsIncomplete: boolean;
+}) {
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+  const report = useMemo(() => portfolioMovementReport(lots, sales, positions.flatMap(p => p.dividends.map(d => ({ ...d, ticker: p.ticker }))), today), [lots, sales, positions, today]);
+  const { months, totalContributed, totalSold } = report;
   const [open, setOpen] = useState<string | null>(null);
+  const [showProfit, setShowProfit] = useState(false);
   const displayedMonths = open === "all" ? months : months.filter(month => month.key === open);
+  const selectedSummary = open === "all" ? report : displayedMonths[0];
+  const resultLabel = (profit: number, pct: number | null) => `${brl(profit)} · ${pct === null ? "— (sem aportes)" : `${pct > 0 ? "+" : ""}${pct.toLocaleString("pt-BR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`}`;
+  const resultUnavailable = payoutsLoading || payoutsIncomplete;
 
   return (
     <section aria-label="Movimentação da carteira" className="border-b border-border/60 px-4 py-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3>
-            <Button variant="ghost" className="h-auto gap-1.5 p-0 text-sm font-semibold hover:bg-transparent" aria-expanded={open !== null} aria-controls="portfolio-movement-details" onClick={() => setOpen(open === null ? "all" : null)}>
-              {open === null ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            <Button variant="ghost" className="h-auto gap-1.5 p-0 text-sm font-semibold hover:bg-transparent" aria-haspopup="dialog" onClick={() => setOpen("all")}>
+              <ChevronRight className="h-4 w-4" />
               Movimentação da carteira
             </Button>
           </h3>
@@ -56,7 +67,31 @@ export function PortfolioMovementsTimeline({ lots, sales }: { lots: Contribution
           </div>
         </div>
       )}
-      <div id="portfolio-movement-details">
+      <Dialog open={open !== null} onOpenChange={value => { if (!value) setOpen(null); }}>
+        <DialogContent className="flex max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:p-0">
+          <DialogHeader className="shrink-0 border-b border-border p-4 pr-12 text-left sm:p-6 sm:pr-12">
+            <DialogTitle>Movimentação da carteira</DialogTitle>
+            <DialogDescription>{open === "all" ? "Todo o período" : open ? monthLabel(open) : ""} · Aportes e vendas por mês</DialogDescription>
+          </DialogHeader>
+          <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs tabular-nums">
+                <div className="text-contribution">Total aportado<strong className="block text-sm">{brl(selectedSummary?.totalContributed ?? 0)}</strong></div>
+                <div className="text-destructive">Total vendido<strong className="block text-sm">{brl(selectedSummary?.totalSold ?? 0)}</strong></div>
+                <div>Dividendos + JCP<strong className="block text-sm">{resultUnavailable ? "—" : brl(selectedSummary?.totalPayouts ?? 0)}</strong></div>
+              </div>
+              <Button variant={showProfit ? "secondary" : "outline"} size="sm" aria-pressed={showProfit} onClick={() => setShowProfit(value => !value)}><TrendingUp className="h-4 w-4" />Lucro obtido</Button>
+            </div>
+            {payoutsLoading && <p role="status" className="mt-3 text-xs text-muted-foreground">Carregando os proventos recebidos…</p>}
+            {payoutsIncomplete && <p role="alert" className="mt-3 text-xs text-destructive">Histórico de proventos incompleto. O resultado ficará indisponível até os dados serem carregados.</p>}
+            {showProfit && <div className="border-b border-border py-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="text-sm font-semibold">Lucro / prejuízo · saldo de caixa</h4>
+                <strong className={`text-sm tabular-nums ${!resultUnavailable && (selectedSummary?.profit ?? 0) >= 0 ? "text-success" : "text-destructive"}`}>{resultUnavailable ? "—" : resultLabel(selectedSummary?.profit ?? 0, selectedSummary?.profitPct ?? null)}</strong>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">Vendas − aportes + dividendos e JCP recebidos. Percentual sobre os aportes do período exibido. Não inclui o valor das ações ainda em carteira; saldo negativo não significa, por si só, prejuízo no investimento. Proventos em valores brutos, sem dedução de impostos ou taxas.</p>
+            </div>}
+            {displayedMonths.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nenhuma movimentação registrada nesta carteira.</p>}
         {displayedMonths.map(month => (
           <div key={month.key} className="mt-3 border-t border-border/60 pt-3 text-xs" role="region" aria-label={`Operações ${monthLabel(month.key)}`}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -64,8 +99,10 @@ export function PortfolioMovementsTimeline({ lots, sales }: { lots: Contribution
               <div className="flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
                 <span className="text-contribution">Aportado {brl(month.totalContributed)}</span>
                 <span className="text-destructive">Vendido {brl(month.totalSold)}</span>
+                <span>Dividendos + JCP {resultUnavailable ? "—" : brl(month.totalPayouts)}</span>
               </div>
             </div>
+            {showProfit && <p className={`mb-3 font-semibold tabular-nums ${month.profit >= 0 ? "text-success" : "text-destructive"}`}>Lucro / prejuízo: {resultUnavailable ? "—" : resultLabel(month.profit, month.profitPct)}</p>}
             <ol className="space-y-2">
               {month.events.map((event, index) => {
                 const purchase = event.kind === "purchase";
@@ -84,9 +121,18 @@ export function PortfolioMovementsTimeline({ lots, sales }: { lots: Contribution
                 );
               })}
             </ol>
+            {month.payouts.length > 0 && <div className="mt-3 border-t border-border/60 pt-3">
+              <h5 className="mb-2 font-semibold">Proventos recebidos</h5>
+              <ol className="space-y-2">{month.payouts.map((payout, index) => <li key={index} className="flex flex-wrap justify-between gap-2">
+                <span><time className="text-muted-foreground">{dateLabel(payout.dataPagamento ?? "")}</time> · {payout.ticker} · {payout.tipo}</span>
+                <strong className="tabular-nums text-success">{brl(payout.total)}</strong>
+              </li>)}</ol>
+            </div>}
           </div>
         ))}
-      </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

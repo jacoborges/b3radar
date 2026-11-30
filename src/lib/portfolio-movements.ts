@@ -54,3 +54,40 @@ export function monthlyPortfolioMovements(lots: ContributionLot[], sales: Moveme
   }
   return { ...history, months: [...groups.values()] };
 }
+
+export interface MovementPayout {
+  ticker: string;
+  tipo: string;
+  dataPagamento: string | null;
+  total: number;
+}
+
+/** Cash-flow result requested by the user, not mark-to-market or realized trading return. */
+export function movementCashResult(contributed: number, sold: number, payouts: number) {
+  const profit = sold - contributed + payouts;
+  return { profit, profitPct: contributed > 0 ? profit / contributed * 100 : null };
+}
+
+/** Include only dated, already-paid cash distributions, including closed-position entitlements. */
+export function portfolioMovementReport(lots: ContributionLot[], sales: MovementSale[], payouts: MovementPayout[], today: string) {
+  const history = monthlyPortfolioMovements(lots, sales);
+  const paid = payouts.filter(p => p.dataPagamento && p.dataPagamento <= today);
+  const groups = new Map(history.months.map(m => [m.key, { ...m, payouts: [] as MovementPayout[], totalPayouts: 0 }]));
+  for (const payout of paid) {
+    if (!payout.dataPagamento) continue;
+    const key = payout.dataPagamento.slice(0, 7);
+    const month = groups.get(key) ?? { key, events: [], totalContributed: 0, totalSold: 0, payouts: [], totalPayouts: 0 };
+    month.payouts.push(payout);
+    month.totalPayouts += payout.total;
+    groups.set(key, month);
+  }
+  const totalPayouts = paid.reduce((sum, p) => sum + p.total, 0);
+  return {
+    ...history, totalPayouts,
+    ...movementCashResult(history.totalContributed, history.totalSold, totalPayouts),
+    months: [...groups.values()].sort((a, b) => a.key.localeCompare(b.key)).map(m => ({
+      ...m, payouts: [...m.payouts].sort((a, b) => (a.dataPagamento ?? "").localeCompare(b.dataPagamento ?? "")),
+      ...movementCashResult(m.totalContributed, m.totalSold, m.totalPayouts),
+    })),
+  };
+}

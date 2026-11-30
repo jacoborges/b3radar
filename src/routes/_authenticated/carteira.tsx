@@ -669,7 +669,7 @@ function CarteiraPage() {
               <PortfolioProventos posicoes={posicoesResumo} />
               <PortfolioTimeline name={selected.name} positions={allPositions} year={timelineYear} onYearChange={setTimelineYear} />
               <PortfolioContributionsTimeline key={selected.id} lots={selected.lots} year={timelineYear} />
-              <PortfolioMovementsTimeline key={selected.id} lots={selected.lots} sales={selected.sales} />
+              <PortfolioMovementsTimeline key={selected.id} lots={selected.lots} sales={selected.sales} positions={allPositions} payoutsLoading={corporateEvents.isLoading} payoutsIncomplete={corporateEvents.errors.length > 0} />
               <PortfolioSalesTimeline positions={taxPositions} selectedPositions={allPositions} year={timelineYear} loading={corporateEvents.isLoading} />
               {corporateEvents.isLoading && <p className="text-xs text-muted-foreground">Carregando histórico oficial de proventos e eventos…</p>}
               {corporateEvents.errors.map(error => <p key={error} className="text-xs text-destructive">{error}</p>)}
