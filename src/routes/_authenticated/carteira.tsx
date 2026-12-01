@@ -1,3 +1,4 @@
+import { PortfolioChartsGrid } from "@/components/PortfolioChartsGrid";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -381,6 +382,7 @@ function CarteiraPage() {
                 ? `Cotações ${quotes.updatedAt.toLocaleTimeString("pt-BR")}`
                 : "Cotações do último fechamento"}
           </span>
+          <PortfolioChartsGrid tickers={positions.filter(p => p.totalQty > 1e-8).map(p => p.ticker)} />
           <Button
             variant="outline"
             size="sm"
