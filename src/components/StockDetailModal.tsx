@@ -1,4 +1,6 @@
+import { cmaTopChartUrl } from "@/components/PortfolioChartButton";
 import { useMemo, useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { fetchAltDividends, fetchAltFundamentals } from "@/lib/alt-data.functions";
@@ -251,6 +253,8 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
 
 
 
+  const [chartSource, setChartSource] = useState<"tv" | "cma">("tv");
+  useEffect(() => setChartSource("tv"), [ticker]);
   const chartUrl = useMemo(() => {
     if (!ticker) return "";
     const params = new URLSearchParams({
@@ -348,10 +352,11 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
             <section className="mt-4 rounded-xl border border-border/60 bg-card p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Gráfico — TradingView
+                  Gráfico — {chartSource === "cma" ? "CMA TopChart (tempo real)" : "TradingView"}
                 </h2>
-                <span className="text-xs text-muted-foreground">
-                  BMFBOVESPA:{ticker}
+                <span className="flex gap-1">
+                  <Button type="button" size="sm" variant={chartSource === "tv" ? "default" : "outline"} onClick={() => { setChartLoaded(false); setChartSource("tv"); }}>TradingView</Button>
+                  <Button type="button" size="sm" variant={chartSource === "cma" ? "default" : "outline"} onClick={() => { setChartLoaded(false); setChartSource("cma"); }}>Tempo real</Button>
                 </span>
               </div>
               <div className="relative mx-auto aspect-video max-h-[70dvh] w-full overflow-hidden rounded-lg border border-border/40 bg-background landscape:max-h-[80dvh]">
@@ -362,9 +367,9 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
                 )}
                 {chartUrl && (
                   <iframe
-                    key={chartUrl}
-                    title={`Gráfico TradingView ${ticker}`}
-                    src={chartUrl}
+                    key={chartSource + chartUrl}
+                    title={`Gráfico ${chartSource === "cma" ? "CMA" : "TradingView"} ${ticker}`}
+                    src={chartSource === "cma" && ticker ? cmaTopChartUrl(ticker) : chartUrl}
                     className="h-full w-full border-0"
                     allow="clipboard-write; fullscreen"
                     referrerPolicy="origin-when-cross-origin"

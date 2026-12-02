@@ -7,9 +7,9 @@ export function cmaTopChartUrl(ticker: string) {
   return `https://bbtc.cma.com.br/topchart/?stock=12${encodeURIComponent(ticker.toUpperCase())}&pagetitle=CMA%20TopChart&type=cmatopchart`;
 }
 
-export function PortfolioChartButton({ ticker, symbol, realtime = false }: { ticker: string; symbol?: string; realtime?: boolean }) {
+export function PortfolioChartButton({ ticker, symbol, realtime = !symbol }: { ticker: string; symbol?: string; realtime?: boolean }) {
   const [loaded, setLoaded] = useState(false);
-  const [source, setSource] = useState<"cma" | "tv">(realtime ? "cma" : "tv");
+  const [source, setSource] = useState<"cma" | "tv">("tv");
   const params = new URLSearchParams({
     symbol: symbol ?? `BMFBOVESPA:${ticker}`,
     interval: "D",
@@ -29,7 +29,7 @@ export function PortfolioChartButton({ ticker, symbol, realtime = false }: { tic
   params.append("studies", "Volume@tv-basicstudies");
 
   return (
-    <Dialog onOpenChange={() => { setLoaded(false); setSource(realtime ? "cma" : "tv"); }}>
+    <Dialog onOpenChange={() => { setLoaded(false); setSource("tv"); }}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="shrink-0 gap-2" aria-label={`Ver gráfico de ${ticker}`}>
           <ChartCandlestick className="h-4 w-4" />
