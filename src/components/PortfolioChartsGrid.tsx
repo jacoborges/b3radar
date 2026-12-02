@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChartCandlestick, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cmaTopChartUrl } from "@/components/PortfolioChartButton";
-import { CHARTS_PER_PAGE, chartPages } from "@/lib/portfolio-charts";
+import { CHARTS_PER_PAGE, chartPages, chartLoadDelay } from "@/lib/portfolio-charts";
 
 type Source = "cma" | "tv";
 
@@ -17,8 +17,16 @@ function tradingViewUrl(ticker: string) {
   return `https://s.tradingview.com/widgetembed/?${params.toString()}`;
 }
 
-function ChartCell({ ticker, source }: { ticker: string; source: Source }) {
+function ChartCell({ ticker, source, delay }: { ticker: string; source: Source; delay: number }) {
   const [loaded, setLoaded] = useState(false);
+  const [started, setStarted] = useState(delay === 0);
+
+  useEffect(() => {
+    if (delay === 0) return;
+    const timer = window.setTimeout(() => setStarted(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [delay]);
+
   return (
     <div className="flex min-h-[320px] min-w-0 flex-col bg-background md:min-h-0">
       <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 font-mono text-xs font-semibold">
@@ -26,16 +34,16 @@ function ChartCell({ ticker, source }: { ticker: string; source: Source }) {
         {!loaded && <span className="font-sans font-normal text-muted-foreground">carregando…</span>}
       </div>
       <div className="relative min-h-0 flex-1">
-        <iframe
+        {started && <iframe
           key={`${source}-${ticker}`}
           title={`Gráfico ${source === "cma" ? "em tempo real" : "TradingView"} de ${ticker}`}
           src={source === "cma" ? cmaTopChartUrl(ticker) : tradingViewUrl(ticker)}
           className="h-full w-full border-0"
           allow="clipboard-write; fullscreen"
           referrerPolicy="origin-when-cross-origin"
-          loading="lazy"
+          loading="eager"
           onLoad={() => setLoaded(true)}
-        />
+        />}
       </div>
     </div>
   );
@@ -82,9 +90,9 @@ export function PortfolioChartsGrid({ tickers }: { tickers: string[] }) {
             </Button>
           </div>
         </div>
-        <div className="grid min-h-0 grid-cols-1 gap-px overflow-auto bg-border md:grid-cols-2 md:grid-rows-1">
-          {visible.map(ticker => (
-            <ChartCell key={ticker} ticker={ticker} source={source} />
+        <div key={`${source}-${current}-${visible.join(",")}`} className="grid min-h-0 grid-cols-1 gap-px overflow-auto bg-border md:grid-cols-2 md:grid-rows-1">
+          {visible.map((ticker, index) => (
+            <ChartCell key={ticker} ticker={ticker} source={source} delay={chartLoadDelay(index, source === "cma")} />
           ))}
         </div>
       </DialogContent>

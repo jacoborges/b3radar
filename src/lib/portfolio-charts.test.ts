@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { CHARTS_PER_PAGE, chartPages } from "./portfolio-charts";
+import { CHARTS_PER_PAGE, chartPages, chartLoadDelay } from "./portfolio-charts";
+
+describe("Carregamento dos gráficos", () => {
+  it("inicia os gráficos em tempo real um após o outro a cada 0,5 segundo", () => {
+    expect([0, 1, 2, 3].map(index => chartLoadDelay(index, true))).toEqual([0, 500, 1000, 1500]);
+  });
+
+  it("mantém o TradingView sem atraso", () => {
+    expect([0, 1, 2].map(index => chartLoadDelay(index, false))).toEqual([0, 0, 0]);
+  });
+});
 
 describe("Páginas da janela de gráficos da carteira", () => {
   it("mostra dois ativos por página", () => {
