@@ -950,7 +950,7 @@ function PositionRow({
         <span className="text-xs text-muted-foreground">
           PM {brl(pos.avgPrice)} · Atual {price != null ? brl(price) : "—"}
         </span>
-        <PortfolioChartButton ticker={pos.ticker} />
+        <PortfolioChartButton ticker={pos.ticker} realtime />
         <PortfolioRebalanceButton ticker={pos.ticker} qty={pos.totalQty} avgPrice={pos.avgPrice} price={price ?? null} />
         {!closed && (
           <span className="ml-auto text-right">

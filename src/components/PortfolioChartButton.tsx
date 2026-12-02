@@ -3,8 +3,13 @@ import { ChartCandlestick } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-export function PortfolioChartButton({ ticker, symbol }: { ticker: string; symbol?: string }) {
+export function cmaTopChartUrl(ticker: string) {
+  return `https://bbtc.cma.com.br/topchart/?stock=12${encodeURIComponent(ticker.toUpperCase())}&pagetitle=CMA%20TopChart&type=cmatopchart`;
+}
+
+export function PortfolioChartButton({ ticker, symbol, realtime = false }: { ticker: string; symbol?: string; realtime?: boolean }) {
   const [loaded, setLoaded] = useState(false);
+  const [source, setSource] = useState<"cma" | "tv">(realtime ? "cma" : "tv");
   const params = new URLSearchParams({
     symbol: symbol ?? `BMFBOVESPA:${ticker}`,
     interval: "D",
@@ -24,7 +29,7 @@ export function PortfolioChartButton({ ticker, symbol }: { ticker: string; symbo
   params.append("studies", "Volume@tv-basicstudies");
 
   return (
-    <Dialog onOpenChange={() => setLoaded(false)}>
+    <Dialog onOpenChange={() => { setLoaded(false); setSource(realtime ? "cma" : "tv"); }}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="shrink-0 gap-2" aria-label={`Ver gráfico de ${ticker}`}>
           <ChartCandlestick className="h-4 w-4" />
@@ -34,13 +39,20 @@ export function PortfolioChartButton({ ticker, symbol }: { ticker: string; symbo
       <DialogContent aria-describedby={undefined} className="left-0 top-0 h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0 p-0 sm:p-0">
         <DialogTitle className="flex min-h-14 items-center gap-2 border-b border-border px-4 pr-14 text-sm">
           <ChartCandlestick className="h-4 w-4 shrink-0 text-primary" />
-          <span className="truncate">{ticker} · TradingView</span>
+          <span className="truncate">{ticker} · {source === "cma" ? "CMA TopChart (tempo real)" : "TradingView"}</span>
+          {realtime && (
+            <span className="ml-auto flex gap-1">
+              <Button type="button" size="sm" variant={source === "cma" ? "default" : "outline"} onClick={() => { setLoaded(false); setSource("cma"); }}>Tempo real</Button>
+              <Button type="button" size="sm" variant={source === "tv" ? "default" : "outline"} onClick={() => { setLoaded(false); setSource("tv"); }}>TradingView</Button>
+            </span>
+          )}
         </DialogTitle>
         <div className="relative min-h-0 min-w-0">
           {!loaded && <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">Carregando gráfico…</div>}
           <iframe
-            title={`Gráfico TradingView ${ticker}`}
-            src={`https://s.tradingview.com/widgetembed/?${params.toString()}`}
+            key={source}
+            title={`Gráfico ${source === "cma" ? "CMA" : "TradingView"} ${ticker}`}
+            src={source === "cma" ? cmaTopChartUrl(ticker) : `https://s.tradingview.com/widgetembed/?${params.toString()}`}
             className="h-full w-full border-0"
             allow="clipboard-write; fullscreen"
             referrerPolicy="origin-when-cross-origin"
