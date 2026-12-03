@@ -1,4 +1,5 @@
 # Organização dos ativos
+- [x] Destacar posição em amarelo com fonte herdada do ticker e mudança de brilho a cada 2 segundos; Balanceamento sobre gráficos individuais, grade e ficha, cálculo com compra de 100 ações e retorno ao gráfico preservado verificados na conta, além de celular e redução de movimento. 14 testes passaram. Build OK.
 - [x] Exibir quantidade e preço médio nos títulos de todos os gráficos de ações em carteira; 13 testes passaram, Carteira, grade, Proventos, ficha do ativo e título no celular verificados em sessão autenticada. Build OK.
 - [x] Compartilhar as seis opções de organização nas cotações, Inteligência de Proventos, Carteira e Simulador, preservando posições ativas primeiro.
 - [x] Testar os critérios e verificar a seleção nas telas autenticadas.

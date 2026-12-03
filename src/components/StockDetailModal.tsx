@@ -285,7 +285,7 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
           <>
             <DialogHeader>
               <DialogTitle className="flex flex-wrap items-center gap-3 text-2xl">
-                {ticker && <ChartHoldingSummary ticker={ticker} />}
+                {ticker && <ChartHoldingSummary ticker={ticker} balanceamento={false} />}
                 <span className="font-mono text-primary">{stock.ticker}</span>
                 <MarketAnalysisDialog
                   ticker={stock.ticker}
