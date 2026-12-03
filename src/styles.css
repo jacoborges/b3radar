@@ -68,20 +68,12 @@
   --selic: oklch(0.82 0.15 85);
   --contribution: oklch(0.74 0.15 250);
   --chart-holding: oklch(0.9 0.18 95);
-  --chart-holding-blink-interval: 2s;
 }
 
+/* Posição em carteira: cor amarela fixa, sem piscar. */
 .chart-holding-highlight {
   color: var(--chart-holding);
   font: inherit;
-  animation: chart-holding-blink calc(var(--chart-holding-blink-interval) * 2) steps(1, end) infinite;
-}
-@keyframes chart-holding-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .chart-holding-highlight { animation: none; }
 }
 
 @layer base {
