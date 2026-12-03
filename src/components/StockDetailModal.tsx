@@ -1,4 +1,5 @@
 import { cmaTopChartUrl } from "@/components/PortfolioChartButton";
+import { ChartHoldingSummary } from "@/components/ChartHoldingSummary";
 import { useMemo, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -284,6 +285,7 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
           <>
             <DialogHeader>
               <DialogTitle className="flex flex-wrap items-center gap-3 text-2xl">
+                {ticker && <ChartHoldingSummary ticker={ticker} />}
                 <span className="font-mono text-primary">{stock.ticker}</span>
                 <MarketAnalysisDialog
                   ticker={stock.ticker}
@@ -350,9 +352,10 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
             </DialogHeader>
 
             <section className="mt-4 rounded-xl border border-border/60 bg-card p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Gráfico — {chartSource === "cma" ? "CMA TopChart (tempo real)" : "TradingView"}
+                  {ticker && <ChartHoldingSummary ticker={ticker} />}
                 </h2>
                 <span className="flex gap-1">
                   <Button type="button" size="sm" variant={chartSource === "tv" ? "default" : "outline"} onClick={() => { setChartLoaded(false); setChartSource("tv"); }}>TradingView</Button>

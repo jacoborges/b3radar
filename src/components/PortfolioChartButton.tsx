@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChartCandlestick } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ChartHoldingSummary } from "@/components/ChartHoldingSummary";
 
 export function cmaTopChartUrl(ticker: string) {
   return `https://bbtc.cma.com.br/topchart/?stock=12${encodeURIComponent(ticker.toUpperCase())}&pagetitle=CMA%20TopChart&type=cmatopchart`;
@@ -37,9 +38,12 @@ export function PortfolioChartButton({ ticker, symbol, realtime = !symbol }: { t
         </Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined} className="left-0 top-0 h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0 p-0 sm:p-0">
-        <DialogTitle className="flex min-h-14 items-center gap-2 border-b border-border px-4 pr-14 text-sm">
+        <DialogTitle className="flex min-h-14 flex-wrap items-center gap-2 border-b border-border px-4 py-2 pr-14 text-sm">
           <ChartCandlestick className="h-4 w-4 shrink-0 text-primary" />
-          <span className="truncate">{ticker} · {source === "cma" ? "CMA TopChart (tempo real)" : "TradingView"}</span>
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span>{ticker} · {source === "cma" ? "CMA TopChart (tempo real)" : "TradingView"}</span>
+            {!symbol && <ChartHoldingSummary ticker={ticker} />}
+          </span>
           {realtime && (
             <span className="ml-auto flex gap-1">
               <Button type="button" size="sm" variant={source === "cma" ? "default" : "outline"} onClick={() => { setLoaded(false); setSource("cma"); }}>Tempo real</Button>

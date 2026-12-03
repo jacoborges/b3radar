@@ -1,4 +1,5 @@
 # Organização dos ativos
+- [x] Exibir quantidade e preço médio nos títulos de todos os gráficos de ações em carteira; 13 testes passaram, Carteira, grade, Proventos, ficha do ativo e título no celular verificados em sessão autenticada. Build OK.
 - [x] Compartilhar as seis opções de organização nas cotações, Inteligência de Proventos, Carteira e Simulador, preservando posições ativas primeiro.
 - [x] Testar os critérios e verificar a seleção nas telas autenticadas.
 

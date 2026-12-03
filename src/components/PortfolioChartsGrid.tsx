@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cmaTopChartUrl } from "@/components/PortfolioChartButton";
 import { CHARTS_PER_PAGE, chartPages, chartLoadDelay } from "@/lib/portfolio-charts";
+import { ChartHoldingSummary } from "@/components/ChartHoldingSummary";
 
 type Source = "cma" | "tv";
 
@@ -29,8 +30,9 @@ function ChartCell({ ticker, source, delay }: { ticker: string; source: Source; 
 
   return (
     <div className="flex min-h-[320px] min-w-0 flex-col bg-background md:min-h-0">
-      <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 font-mono text-xs font-semibold">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-1.5 font-mono text-xs font-semibold">
         {ticker}
+        <ChartHoldingSummary ticker={ticker} />
         {!loaded && <span className="font-sans font-normal text-muted-foreground">carregando…</span>}
       </div>
       <div className="relative min-h-0 flex-1">
