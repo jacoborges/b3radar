@@ -40,3 +40,4 @@
 - International sentiment uses pure dated price-movement blocks in `src/lib/international-sentiment.ts`, excludes leveraged ETFs, consolidates ADR share classes and separates stale sovereign risk from the score; it is a heuristic, not foreign capital flow or an official index.
 - PortfolioChartsGrid staggers real-time iframe starts via chartLoadDelay and cancels pending timers on page/source changes or close, avoiding simultaneous provider requests without waiting for iframe load events.
 - Chart headers share ChartHoldingSummary, usePortfolioHoldings and the per-ticker quote cache; reuse PortfolioRebalanceButton as a nested dialog so chart state and financial calculations remain unchanged. Highlight inherits ticker sizing and respects reduced motion.
+- Keep mobile carousel gestures in the pure mobile-carousel helper; track drag movement across the full gesture and preserve vertical touch scrolling so swipes never trigger navigation.

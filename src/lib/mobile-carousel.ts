@@ -1,12 +1,12 @@
-export const CAROUSEL_HOLD_MS = 180;
+export const CAROUSEL_TAP_MAX_MS = 180;
 export const CAROUSEL_TAP_TOLERANCE_PX = 10;
 
 export type CarouselGesture = "tap" | "settle" | "cancel";
 
-/** Distingue seleção rápida, pressão para arrastar e gesto cancelado por movimento. */
-export function carouselGesture(held: boolean, elapsedMs: number, distancePx: number): CarouselGesture {
-  if (held) return "settle";
-  if (elapsedMs < CAROUSEL_HOLD_MS && distancePx <= CAROUSEL_TAP_TOLERANCE_PX) return "tap";
+/** O movimento inicia imediatamente; só um toque curto sem arrasto seleciona. */
+export function carouselGesture(dragged: boolean, elapsedMs: number, distancePx: number): CarouselGesture {
+  if (dragged || distancePx > CAROUSEL_TAP_TOLERANCE_PX) return "settle";
+  if (elapsedMs < CAROUSEL_TAP_MAX_MS) return "tap";
   return "cancel";
 }
 

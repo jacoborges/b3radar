@@ -1,4 +1,5 @@
 # Tela inicial no smartphone
+- [x] Nomes do carrossel brancos e arrasto imediato; seis testes passaram, primeiro movimento deslocou o carrossel e toque único abriu Índices na tela autenticada de 384 × 681. Build OK.
 - [x] Criar carrossel circular dos menus principais, com pressão para arrastar, parada no item central e toque curto para abrir.
 - [x] Fixar Expandir e Recolher ao lado da busca no cabeçalho da tela inicial.
 - [x] Oito testes passaram; toque real abriu Busca e Índices, arrastos não abriram funções, cinco setores expandiram/recolheram e o menu desktop foi preservado. Build OK.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CAROUSEL_HOLD_MS,
+  CAROUSEL_TAP_MAX_MS,
   carouselGesture,
   carouselRelativeIndex,
   carouselReleaseIndex,
@@ -9,17 +9,21 @@ import {
 
 describe("Gestos do carrossel móvel", () => {
   it("um toque curto e parado seleciona a função central", () => {
-    expect(carouselGesture(false, CAROUSEL_HOLD_MS - 1, 0)).toBe("tap");
+    expect(carouselGesture(false, CAROUSEL_TAP_MAX_MS - 1, 0)).toBe("tap");
     expect(carouselGesture(false, 80, 10)).toBe("tap");
   });
 
-  it("pressão de 180 ms habilita o arrasto em vez da seleção", () => {
-    expect(carouselGesture(true, CAROUSEL_HOLD_MS, 0)).toBe("settle");
-    expect(carouselGesture(false, CAROUSEL_HOLD_MS, 0)).toBe("cancel");
+  it("arrasto é reconhecido sem esperar qualquer atraso", () => {
+    expect(carouselGesture(true, 0, 11)).toBe("settle");
+    expect(carouselGesture(false, 1, 11)).toBe("settle");
   });
 
-  it("movimento antes da pressão cancela o toque sem abrir uma função", () => {
-    expect(carouselGesture(false, 80, 11)).toBe("cancel");
+  it("arrastar e retornar ao ponto inicial não abre uma função", () => {
+    expect(carouselGesture(true, 80, 0)).toBe("settle");
+  });
+
+  it("um toque prolongado e parado não abre uma função", () => {
+    expect(carouselGesture(false, CAROUSEL_TAP_MAX_MS, 0)).toBe("cancel");
   });
 });
 

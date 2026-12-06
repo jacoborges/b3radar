@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import type { LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
-  CAROUSEL_HOLD_MS,
   CAROUSEL_TAP_TOLERANCE_PX,
   carouselGesture,
   carouselReleaseIndex,
@@ -23,8 +23,9 @@ interface GestureState {
   startX: number;
   startY: number;
   startedAt: number;
-  held: boolean;
+  dragged: boolean;
   cancelled: boolean;
+  itemIndex: number | null;
 }
 
 export function MobileFunctionCarousel({ items }: { items: MobileFunctionItem[] }) {
@@ -32,68 +33,59 @@ export function MobileFunctionCarousel({ items }: { items: MobileFunctionItem[] 
   const [offset, setOffset] = useState(0);
   const [holding, setHolding] = useState(false);
   const gesture = useRef<GestureState | null>(null);
-  const holdTimer = useRef<number | null>(null);
   const suppressClick = useRef(false);
-
-  const clearHoldTimer = () => {
-    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
-    holdTimer.current = null;
-  };
-
-  useEffect(() => () => {
-    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
-  }, []);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0 || items.length === 0) return;
-    clearHoldTimer();
     suppressClick.current = false;
+    const target = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-carousel-index]") : null;
     gesture.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       startedAt: performance.now(),
-      held: false,
+      dragged: false,
       cancelled: false,
+      itemIndex: target ? Number(target.dataset['carouselIndex']) : null,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    holdTimer.current = window.setTimeout(() => {
-      if (!gesture.current || gesture.current.cancelled) return;
-      gesture.current.held = true;
-      setHolding(true);
-    }, CAROUSEL_HOLD_MS);
+    setHolding(true);
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const active = gesture.current;
-    if (!active || active.pointerId !== event.pointerId) return;
+    if (!active || active.pointerId !== event.pointerId || active.cancelled) return;
     const dx = event.clientX - active.startX;
     const dy = event.clientY - active.startY;
     const distance = Math.hypot(dx, dy);
-    if (!active.held) {
-      if (distance > CAROUSEL_TAP_TOLERANCE_PX) {
-        active.cancelled = true;
-        clearHoldTimer();
-      }
+    if (!active.dragged && Math.abs(dy) > Math.abs(dx) && distance > CAROUSEL_TAP_TOLERANCE_PX) {
+      active.cancelled = true;
+      setOffset(0);
       return;
     }
-    if (Math.abs(dx) > Math.abs(dy)) event.preventDefault();
-    setOffset(dx);
+    if (Math.abs(dx) >= Math.abs(dy) || active.dragged) {
+      if (Math.abs(dx) > CAROUSEL_TAP_TOLERANCE_PX) {
+        active.dragged = true;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+      event.preventDefault();
+      setOffset(dx);
+    }
   };
 
   const finishGesture = (event: PointerEvent<HTMLDivElement>, cancelled = false) => {
     const active = gesture.current;
     if (!active || active.pointerId !== event.pointerId) return;
-    clearHoldTimer();
     const dx = event.clientX - active.startX;
     const dy = event.clientY - active.startY;
-    const gestureKind = cancelled
+    const gestureKind = cancelled || active.cancelled
       ? "cancel"
-      : carouselGesture(active.held, performance.now() - active.startedAt, Math.hypot(dx, dy));
+      : carouselGesture(active.dragged, performance.now() - active.startedAt, Math.hypot(dx, dy));
+    suppressClick.current = gestureKind !== "tap";
     if (gestureKind === "settle") {
       setCurrent(index => carouselReleaseIndex(index, dx, ITEM_SPACING_PX, items.length));
-      suppressClick.current = true;
     }
+    if (gestureKind === "tap" && active.itemIndex !== null) selectItem(active.itemIndex);
+    suppressClick.current = true;
     gesture.current = null;
     setHolding(false);
     setOffset(0);
@@ -118,7 +110,7 @@ export function MobileFunctionCarousel({ items }: { items: MobileFunctionItem[] 
         role="region"
         aria-label="Funções principais"
         aria-roledescription="carrossel"
-        className={`relative h-[68px] overflow-hidden rounded-xl border border-border/50 bg-card/40 ${holding ? "cursor-grabbing touch-none" : "cursor-grab touch-pan-y"}`}
+        className={`relative h-[68px] touch-pan-y overflow-hidden rounded-xl border border-border/50 bg-card/40 ${holding ? "cursor-grabbing" : "cursor-grab"}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={event => finishGesture(event)}
@@ -131,29 +123,31 @@ export function MobileFunctionCarousel({ items }: { items: MobileFunctionItem[] 
           const visible = Math.abs(relative) <= 2;
           const Icon = item.icon;
           return (
-            <button
+            <Button
+              variant="ghost"
               key={item.id}
               type="button"
+              data-carousel-index={index}
               aria-label={centered ? `${item.label}, função central; toque para abrir` : `Centralizar ${item.label}`}
               aria-current={centered ? "page" : undefined}
               disabled={item.disabled}
-              className={`absolute left-1/2 top-1/2 flex h-12 w-24 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 text-[11px] font-medium ${holding ? "transition-none" : "transition-[transform,opacity,background-color] duration-200"} ${centered ? "z-20 border-primary bg-primary text-primary-foreground shadow-lg" : "border-border/60 bg-input/80 text-muted-foreground"} disabled:opacity-50`}
+              className={`absolute left-1/2 top-1/2 flex h-12 w-24 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 text-[11px] font-medium text-foreground hover:text-foreground ${holding ? "transition-none" : "transition-[transform,opacity,background-color] duration-200"} ${centered ? "z-20 border-primary bg-primary shadow-lg" : "border-border/60 bg-input/80"} disabled:opacity-50`}
               style={{
                 transform: `translate3d(calc(-50% + ${relative * ITEM_SPACING_PX + offset}px), -50%, 0) scale(${centered ? 1 : 0.88})`,
-                opacity: visible ? (centered ? 1 : Math.max(0.35, 0.8 - Math.abs(relative) * 0.2)) : 0,
+                opacity: visible ? 1 : 0,
                 pointerEvents: visible ? "auto" : "none",
               }}
-              onClick={() => selectItem(index)}
+              onClick={event => {
+                if (event.detail === 0) suppressClick.current = false;
+                selectItem(index);
+              }}
             >
               <Icon className="h-4 w-4 shrink-0" />
               <span className="max-w-full truncate">{item.label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>
-      <p className="mt-1 text-center text-[10px] text-muted-foreground">
-        Segure e arraste para girar · toque na função central para abrir
-      </p>
     </div>
   );
 }
