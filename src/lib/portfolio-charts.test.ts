@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { CHARTS_PER_PAGE, chartPages, chartLoadDelay } from "./portfolio-charts";
+import { CHARTS_PER_PAGE, chartPages, chartLoadDelay, chartPageSize, portfolioTickerAtOffset } from "./portfolio-charts";
+
+describe("Gráficos no smartphone", () => {
+  it("limita o celular a um gráfico e mantém dois nas telas maiores", () => {
+    expect(chartPageSize(true)).toBe(1);
+    expect(chartPageSize(false)).toBe(2);
+    expect(chartPages(["PETR4", "VALE3", "ITUB4"], chartPageSize(true))).toEqual([["PETR4"], ["VALE3"], ["ITUB4"]]);
+  });
+
+  it("avança e volta na ordem da carteira sem sair das extremidades", () => {
+    const tickers = ["PETR4", "VALE3", "ITUB4"];
+    expect(portfolioTickerAtOffset(tickers, "PETR4", 1)).toBe("VALE3");
+    expect(portfolioTickerAtOffset(tickers, "VALE3", -1)).toBe("PETR4");
+    expect(portfolioTickerAtOffset(tickers, "PETR4", -1)).toBeNull();
+    expect(portfolioTickerAtOffset(tickers, "ITUB4", 1)).toBeNull();
+  });
+
+  it("não navega quando o ativo aberto não pertence à carteira", () => {
+    expect(portfolioTickerAtOffset(["PETR4", "VALE3"], "BBAS3", 1)).toBeNull();
+  });
+});
 
 describe("Carregamento dos gráficos", () => {
   it("inicia os gráficos em tempo real um após o outro a cada 0,5 segundo", () => {

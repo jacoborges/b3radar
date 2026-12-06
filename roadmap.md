@@ -1,3 +1,8 @@
+# Gráficos no smartphone
+- [x] Detectar telas de celular e exibir um gráfico por vez na janela da carteira, preservando dois por página em telas maiores.
+- [x] Adicionar navegação para o ativo anterior e o próximo ativo da carteira no cabeçalho dos gráficos móveis.
+- [x] Nove testes passaram; carteira autenticada confirmou BRSR6/TAEE4 na grade e oito ativos no gráfico individual, avançar/voltar, TradingView, celular e desktop sem erros. Build OK.
+
 # Organização dos ativos
 - [x] Destacar posição em amarelo com fonte herdada do ticker e mudança de brilho a cada 2 segundos; Balanceamento sobre gráficos individuais, grade e ficha, cálculo com compra de 100 ações e retorno ao gráfico preservado verificados na conta, além de celular e redução de movimento. 14 testes passaram. Build OK.
 - [x] Exibir quantidade e preço médio nos títulos de todos os gráficos de ações em carteira; 13 testes passaram, Carteira, grade, Proventos, ficha do ativo e título no celular verificados em sessão autenticada. Build OK.
