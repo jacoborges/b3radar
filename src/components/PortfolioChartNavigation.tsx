@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePortfolioHoldings } from "@/hooks/use-portfolio-holdings";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useChartMobile } from "@/hooks/use-chart-mobile";
 import { portfolioTickerAtOffset } from "@/lib/portfolio-charts";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 
 /** Navegação móvel entre posições abertas, montada somente com a janela do gráfico. */
 export function PortfolioChartNavigation({ ticker, onNavigate }: Props) {
-  const isMobile = useIsMobile();
+  const isMobile = useChartMobile();
   const { tickers } = usePortfolioHoldings();
   const normalized = ticker.trim().toUpperCase();
   const current = tickers.findIndex(item => item.trim().toUpperCase() === normalized);

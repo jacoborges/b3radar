@@ -1,6 +1,7 @@
-import { cmaTopChartUrl } from "@/components/PortfolioChartButton";
+import { cmaTopChartUrl, tradingViewChartUrl } from "@/lib/chart-urls";
+import { useChartMobile } from "@/hooks/use-chart-mobile";
 import { ChartHoldingSummary } from "@/components/ChartHoldingSummary";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -67,6 +68,10 @@ interface Props {
 export function StockDetailModal({ stock: baseStock, onClose }: Props) {
   const ticker = baseStock?.ticker ?? null;
   const [chartLoaded, setChartLoaded] = useState(false);
+  const mobile = useChartMobile();
+  const headerRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const [chartElement, setChartElement] = useState<HTMLDivElement | null>(null);
   const queryClient = useQueryClient();
   const { proventos, isLoading, isFetching } = useTickerData(ticker);
   const {
@@ -256,36 +261,42 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
 
   const [chartSource, setChartSource] = useState<"tv" | "cma">("tv");
   useEffect(() => setChartSource("tv"), [ticker]);
+  useEffect(() => {
+    if (!mobile || !ticker) return;
+    const chart = chartElement;
+    const dialog = chart?.closest<HTMLElement>('[role="dialog"]');
+    if (!chart || !dialog) return;
+    const update = () => {
+      const top = chart.getBoundingClientRect().top - dialog.getBoundingClientRect().top + dialog.scrollTop;
+      const bottomPadding = parseFloat(getComputedStyle(dialog).paddingBottom) + 12;
+      const height = (window.visualViewport?.height ?? window.innerHeight) - top - bottomPadding;
+      chart.style.setProperty("--detail-chart-height", `${Math.max(80, height)}px`);
+    };
+    const observer = new ResizeObserver(update);
+    if (headerRef.current) observer.observe(headerRef.current);
+    if (toolbarRef.current) observer.observe(toolbarRef.current);
+    window.visualViewport?.addEventListener("resize", update);
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.visualViewport?.removeEventListener("resize", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [mobile, ticker, chartElement]);
   const chartUrl = useMemo(() => {
     if (!ticker) return "";
-    const params = new URLSearchParams({
-      symbol: `BMFBOVESPA:${ticker}`,
-      interval: "D",
-      timezone: "America/Sao_Paulo",
-      theme: "dark",
-      style: "1",
-      locale: "br",
-      allow_symbol_change: "1",
-      hide_side_toolbar: "0",
-      withdateranges: "1",
-      details: "1",
-      hotlist: "0",
-      calendar: "0",
-      support_host: "https://www.tradingview.com",
-    });
-    params.append("studies", "MASimple@tv-basicstudies");
-    params.append("studies", "Volume@tv-basicstudies");
-    return `https://s.tradingview.com/widgetembed/?${params.toString()}`;
-  }, [ticker]);
+    return tradingViewChartUrl(ticker, { mobile, allowSymbolChange: true });
+  }, [ticker, mobile]);
 
   return (
     <Dialog open={!!stock} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="stock-detail-screen max-w-6xl border-border/60">
         {stock && (
           <>
-            <DialogHeader>
-              <DialogTitle className="flex flex-wrap items-center gap-3 text-2xl">
-                {ticker && <ChartHoldingSummary ticker={ticker} balanceamento={false} />}
+            <DialogHeader ref={headerRef}>
+              <DialogTitle className="flex min-w-0 flex-wrap items-center gap-2 pr-8 text-base sm:gap-3 sm:text-2xl">
+                {!mobile && ticker && <ChartHoldingSummary ticker={ticker} balanceamento={false} />}
                 <span className="font-mono text-primary">{stock.ticker}</span>
                 <MarketAnalysisDialog
                   ticker={stock.ticker}
@@ -314,7 +325,7 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
                   {sourceLabelFull}
                 </Badge>
               </DialogTitle>
-              <DialogDescription className="mt-1 flex flex-wrap items-center gap-3 text-base">
+              <DialogDescription className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-xs sm:gap-3 sm:text-base">
                 <span>{stock.nome}</span>
                 <span className="flex items-center gap-2 text-xs">
                   <a
@@ -351,8 +362,8 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
               </DialogDescription>
             </DialogHeader>
 
-            <section className="mt-4 min-w-0 rounded-xl border border-border/60 bg-card p-2 sm:p-4">
-              <div className="mb-3 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:justify-between">
+            <section className="stock-detail-chart-section mt-4 min-w-0 rounded-xl border border-border/60 bg-card p-2 sm:p-4">
+              <div ref={toolbarRef} className="mb-3 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:justify-between">
                 <h2 className="col-span-2 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Gráfico — {chartSource === "cma" ? "CMA TopChart (tempo real)" : "TradingView"}
                   {ticker && <ChartHoldingSummary ticker={ticker} />}
@@ -362,7 +373,7 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
                   <Button type="button" size="sm" variant={chartSource === "cma" ? "default" : "outline"} onClick={() => { setChartLoaded(false); setChartSource("cma"); }}>Tempo real</Button>
                 </span>
               </div>
-              <div className="stock-detail-chart relative mx-auto aspect-video max-h-[70dvh] w-full min-w-0 overflow-hidden rounded-lg border border-border/40 bg-background landscape:max-h-[80dvh]">
+              <div ref={setChartElement} className="stock-detail-chart relative mx-auto aspect-video max-h-[70dvh] w-full min-w-0 overflow-hidden rounded-lg border border-border/40 bg-background landscape:max-h-[80dvh]">
                 {!chartLoaded && (
                   <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
                     Carregando gráfico…

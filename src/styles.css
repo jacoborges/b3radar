@@ -77,6 +77,11 @@
 }
 
 /* Tela útil do gráfico acompanha as barras do navegador e a rotação. */
+html:has([role="dialog"]),
+body:has([role="dialog"]) {
+  overflow-x: clip;
+  max-width: 100dvw;
+}
 html:has(.chart-screen, .stock-detail-screen),
 body:has(.chart-screen, .stock-detail-screen) {
   overflow: clip;
@@ -92,6 +97,7 @@ body:has(.chart-screen, .stock-detail-screen) {
   transform: none;
   translate: none;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  animation: none;
 }
 .chart-screen > button:last-child {
   top: max(0.5rem, env(safe-area-inset-top));
@@ -101,7 +107,7 @@ body:has(.chart-screen, .stock-detail-screen) {
   display: grid;
   place-items: center;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) and (max-height: 767px) and (max-width: 1023px) {
   .stock-detail-screen {
     inset: 0;
     grid-template-columns: minmax(0, 1fr);
@@ -118,10 +124,33 @@ body:has(.chart-screen, .stock-detail-screen) {
   .stock-detail-screen > * {
     min-width: 0;
   }
+  .stock-detail-screen {
+    gap: 0.75rem;
+  }
+  .stock-detail-screen > section {
+    max-width: 100%;
+    overflow-x: clip;
+  }
   .stock-detail-chart {
-    height: max(12rem, calc(100dvh - 12rem));
+    height: var(--detail-chart-height, 50dvh);
     max-height: none;
     aspect-ratio: auto;
+  }
+  .stock-detail-chart-section {
+    margin-top: 0;
+  }
+}
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  .chart-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    padding-right: 2.5rem;
+  }
+  .chart-toolbar > * {
+    flex: 0 1 auto;
   }
 }
 

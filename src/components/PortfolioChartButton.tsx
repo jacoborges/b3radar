@@ -4,32 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ChartHoldingSummary } from "@/components/ChartHoldingSummary";
 import { PortfolioChartNavigation } from "@/components/PortfolioChartNavigation";
-
-export function cmaTopChartUrl(ticker: string) {
-  return `https://bbtc.cma.com.br/topchart/?stock=12${encodeURIComponent(ticker.toUpperCase())}&pagetitle=CMA%20TopChart&type=cmatopchart`;
-}
+import { cmaTopChartUrl, tradingViewChartUrl } from "@/lib/chart-urls";
+import { useChartMobile } from "@/hooks/use-chart-mobile";
 
 export function PortfolioChartButton({ ticker, symbol, realtime = !symbol }: { ticker: string; symbol?: string; realtime?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const [source, setSource] = useState<"cma" | "tv">("tv");
   const [activeTicker, setActiveTicker] = useState(ticker);
-  const params = new URLSearchParams({
-    symbol: symbol ?? `BMFBOVESPA:${activeTicker}`,
-    interval: "D",
-    timezone: "America/Sao_Paulo",
-    theme: "dark",
-    style: "1",
-    locale: "br",
-    allow_symbol_change: "0",
-    hide_side_toolbar: "0",
-    withdateranges: "1",
-    details: "1",
-    hotlist: "0",
-    calendar: "0",
-    support_host: "https://www.tradingview.com",
-  });
-  params.append("studies", "MASimple@tv-basicstudies");
-  params.append("studies", "Volume@tv-basicstudies");
+  const mobile = useChartMobile();
+  const chartUrl = tradingViewChartUrl(activeTicker, { mobile, ...(symbol ? { symbol } : {}) });
 
   const navigateTo = (nextTicker: string) => {
     setLoaded(false);
@@ -50,8 +33,8 @@ export function PortfolioChartButton({ ticker, symbol, realtime = !symbol }: { t
           Ver gráfico
         </Button>
       </DialogTrigger>
-      <DialogContent aria-describedby={undefined} className="chart-screen grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-2 py-2 text-sm md:flex md:flex-wrap md:px-4">
+      <DialogContent fullscreen aria-describedby={undefined} className="grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0">
+        <div className="chart-toolbar grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-2 py-2 text-sm md:flex md:flex-wrap md:px-4">
           <DialogTitle className="col-span-2 flex min-w-0 items-center gap-2 pr-10 text-sm md:pr-0">
             <ChartCandlestick className="h-4 w-4 shrink-0 text-primary" />
             <span className="min-w-0 truncate">{activeTicker} · {source === "cma" ? "CMA TopChart" : "TradingView"}</span>
@@ -74,7 +57,7 @@ export function PortfolioChartButton({ ticker, symbol, realtime = !symbol }: { t
           <iframe
             key={`${source}-${activeTicker}`}
             title={`Gráfico ${source === "cma" ? "CMA" : "TradingView"} ${activeTicker}`}
-            src={source === "cma" ? cmaTopChartUrl(activeTicker) : `https://s.tradingview.com/widgetembed/?${params.toString()}`}
+            src={source === "cma" ? cmaTopChartUrl(activeTicker) : chartUrl}
             className="block h-full min-h-0 w-full min-w-0 border-0"
             allow="clipboard-write; fullscreen"
             referrerPolicy="origin-when-cross-origin"

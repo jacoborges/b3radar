@@ -2,22 +2,12 @@ import { useEffect, useState } from "react";
 import { ChartCandlestick, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { cmaTopChartUrl } from "@/components/PortfolioChartButton";
+import { cmaTopChartUrl, tradingViewChartUrl } from "@/lib/chart-urls";
 import { chartPages, chartLoadDelay, chartPageSize } from "@/lib/portfolio-charts";
 import { ChartHoldingSummary } from "@/components/ChartHoldingSummary";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useChartMobile } from "@/hooks/use-chart-mobile";
 
 type Source = "cma" | "tv";
-
-function tradingViewUrl(ticker: string) {
-  const params = new URLSearchParams({
-    symbol: `BMFBOVESPA:${ticker}`, interval: "D", timezone: "America/Sao_Paulo", theme: "dark",
-    style: "1", locale: "br", allow_symbol_change: "0", hide_side_toolbar: "1", withdateranges: "1",
-    details: "0", hotlist: "0", calendar: "0", support_host: "https://www.tradingview.com",
-  });
-  params.append("studies", "Volume@tv-basicstudies");
-  return `https://s.tradingview.com/widgetembed/?${params.toString()}`;
-}
 
 function ChartCell({ ticker, source, delay }: { ticker: string; source: Source; delay: number }) {
   const [loaded, setLoaded] = useState(false);
@@ -40,7 +30,7 @@ function ChartCell({ ticker, source, delay }: { ticker: string; source: Source; 
         {started && <iframe
           key={`${source}-${ticker}`}
           title={`Gráfico ${source === "cma" ? "em tempo real" : "TradingView"} de ${ticker}`}
-          src={source === "cma" ? cmaTopChartUrl(ticker) : tradingViewUrl(ticker)}
+          src={source === "cma" ? cmaTopChartUrl(ticker) : tradingViewChartUrl(ticker, { compact: true })}
           className="block h-full min-h-0 w-full min-w-0 border-0"
           allow="clipboard-write; fullscreen"
           referrerPolicy="origin-when-cross-origin"
@@ -55,7 +45,7 @@ function ChartCell({ ticker, source, delay }: { ticker: string; source: Source; 
 export function PortfolioChartsGrid({ tickers }: { tickers: string[] }) {
   const [page, setPage] = useState(0);
   const [source, setSource] = useState<Source>("cma");
-  const isMobile = useIsMobile();
+  const isMobile = useChartMobile();
   const pages = chartPages(tickers, chartPageSize(isMobile));
   const current = Math.min(page, Math.max(0, pages.length - 1));
   const visible = pages[current] ?? [];
@@ -68,8 +58,8 @@ export function PortfolioChartsGrid({ tickers }: { tickers: string[] }) {
           Gráficos
         </Button>
       </DialogTrigger>
-      <DialogContent aria-describedby={undefined} className="chart-screen grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-2 py-2 sm:flex sm:flex-wrap sm:px-4 sm:pr-14">
+      <DialogContent fullscreen aria-describedby={undefined} className="grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0">
+        <div className="chart-toolbar grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-2 py-2 sm:flex sm:flex-wrap sm:px-4 sm:pr-14">
           <DialogTitle className="col-span-2 flex min-w-0 items-center gap-2 pr-10 text-sm sm:pr-0">
             <ChartCandlestick className="h-4 w-4 shrink-0 text-primary" />
             <span className="truncate">Gráficos da carteira · {source === "cma" ? "tempo real" : "TradingView"}</span>
@@ -106,7 +96,7 @@ export function PortfolioChartsGrid({ tickers }: { tickers: string[] }) {
             </Button>
           </div>
         </div>
-        <div key={`${source}-${current}-${visible.join(",")}`} className="grid min-h-0 min-w-0 grid-cols-1 grid-rows-1 gap-px overflow-hidden bg-border md:grid-cols-2">
+        <div key={`${source}-${current}-${visible.join(",")}`} className={`grid min-h-0 min-w-0 grid-rows-1 gap-px overflow-hidden bg-border ${isMobile ? "grid-cols-1" : "grid-cols-2"}`}>
           {visible.map((ticker, index) => (
             <ChartCell key={ticker} ticker={ticker} source={source} delay={chartLoadDelay(index, source === "cma")} />
           ))}

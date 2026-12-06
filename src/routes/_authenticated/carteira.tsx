@@ -360,7 +360,7 @@ function CarteiraPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-3 py-4 sm:px-6 md:px-8">
+        <div className="mx-auto grid w-full min-w-0 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:flex sm:flex-wrap sm:gap-3 sm:px-6 md:px-8">
           <Button asChild variant="ghost" size="sm" className="gap-2">
             <Link to="/">
               <ArrowLeft className="h-4 w-4" />
@@ -368,14 +368,14 @@ function CarteiraPage() {
             </Link>
           </Button>
           <div
-            className="h-6 w-1 rounded-full"
+            className="hidden h-6 w-1 shrink-0 rounded-full sm:block"
             style={{ backgroundColor: "var(--color-primary)" }}
           />
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
+          <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold tracking-tight">
             <Wallet className="h-5 w-5 text-primary" />
             Carteira
           </h1>
-          <span className="ml-auto text-[11px] text-muted-foreground">
+          <span className="min-w-0 text-right text-[11px] text-muted-foreground sm:ml-auto">
             {quotes.isFetching
               ? "Atualizando cotações…"
               : quotes.updatedAt
@@ -386,7 +386,7 @@ function CarteiraPage() {
           <Button
             variant="outline"
             size="sm"
-            className="gap-2"
+            className="min-w-0 gap-2 px-2 sm:px-3"
             disabled={!selected}
             onClick={exportPortfolio}
             title="Exportar a carteira selecionada em PDF"

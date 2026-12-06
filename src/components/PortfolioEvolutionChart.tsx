@@ -51,7 +51,7 @@ export function PortfolioEvolutionChart({ lots, positions, today, unavailable }:
         return <div key={y} className="border-t border-border pt-4" role="region" aria-label={`Evolução ${y}`}>
           <h4 className="mb-2 text-sm font-semibold">{y}</h4>
           <div className="overflow-x-auto">
-            <ChartContainer config={config} className="h-72 min-w-[560px] w-full aspect-auto">
+            <ChartContainer config={config} className="h-64 min-w-0 w-full aspect-auto sm:h-72">
               <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }} accessibilityLayer>
                 <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
                 <XAxis dataKey="key" tickFormatter={(key: string) => MONTHS[Number(key.slice(5)) - 1] ?? key} tickLine={false} axisLine={false} />
