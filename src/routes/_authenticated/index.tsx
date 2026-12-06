@@ -1,6 +1,6 @@
 import { Gauge, ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { listPortfolios } from "@/lib/portfolio.functions";
 import { ProviderUsageLine, PROVIDER_LABEL } from "@/components/ProviderUsageLine";
@@ -66,6 +66,7 @@ import { DebtSemaphore } from "@/components/DebtSemaphore";
 import { StockDetailModal } from "@/components/StockDetailModal";
 import { stocksQueryOptions, useAllStocks } from "@/hooks/use-all-stocks";
 import { AccountControls } from "@/components/AccountControls";
+import { MobileFunctionCarousel, type MobileFunctionItem } from "@/components/MobileFunctionCarousel";
 
 
 import { useLiveQuotes } from "@/hooks/use-live-quotes";
@@ -119,6 +120,7 @@ export const Route = createFileRoute("/_authenticated/")({
 type Tipo = "ALL" | "ON" | "PN" | "UNIT";
 
 function HomePage() {
+  const navigate = useNavigate();
   const { stocks: STOCKS, sectors: SECTORS, fonte, updatedAt, error: dataError } = useAllStocks();
   const [search, setSearch] = useState("");
   const [baseColumns] = useStockColumns();
@@ -231,6 +233,17 @@ function HomePage() {
     }
   };
 
+  const mobileFunctions: MobileFunctionItem[] = [
+    { id: "busca-avancada", label: "Busca", icon: Search, onSelect: () => { void navigate({ to: "/busca-avancada" }); } },
+    { id: "atualizar", label: refreshing ? "Atualizando" : "Atualizar", icon: RefreshCw, onSelect: refreshPrices, disabled: refreshing },
+    { id: "indices", label: "Índices", icon: Gauge, onSelect: () => { void navigate({ to: "/indices" }); } },
+    { id: "carteira", label: "Carteira", icon: Wallet, onSelect: () => { void navigate({ to: "/carteira" }); } },
+    { id: "proventos", label: "Proventos", icon: Coins, onSelect: () => { void navigate({ to: "/dividendos" }); } },
+    { id: "simulador", label: "Simulador", icon: LineChart, onSelect: () => { void navigate({ to: "/simulador" }); } },
+    { id: "ranking", label: "Ranking", icon: Trophy, onSelect: () => { void navigate({ to: "/ranking" }); } },
+    { id: "macro", label: "Macro", icon: Landmark, onSelect: () => { void navigate({ to: "/macro" }); } },
+  ];
+
   const filteredLive = useMemo<Stock[]>(() => {
     if (live.map.size === 0) return filtered;
     return filtered.map((s) => {
@@ -324,7 +337,7 @@ function HomePage() {
                 </p>
               )}
             </div>
-            <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2 md:max-w-sm md:items-end">
+            <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2 md:max-w-lg md:items-end">
               <div className="flex flex-wrap items-center justify-end gap-1.5 [&>*:first-child]:order-1 [&>*:last-child]:order-3">
                 <AccountControls />
                 <Button
@@ -340,21 +353,16 @@ function HomePage() {
                   </Link>
                 </Button>
               </div>
-              <StockSearchInput onSearch={setSearch} />
-            </div>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-              <div className="mr-auto flex flex-wrap items-center gap-2">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <div className="min-w-0 flex-1">
+                  <StockSearchInput onSearch={setSearch} />
+                </div>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="shrink-0 gap-1.5 border-border/60 bg-input/60 px-2.5"
-                  onClick={() =>
-                    setOpenSectors(
-                      SECTORS.filter((s) => (bySector.get(s)?.length ?? 0) > 0),
-                    )
-                  }
+                  className="shrink-0 gap-1 border-border/60 bg-input/60 px-2"
+                  aria-label="Expandir todos os setores"
+                  onClick={() => setOpenSectors(SECTORS.filter(s => (bySector.get(s)?.length ?? 0) > 0))}
                 >
                   <ChevronDown className="h-4 w-4" />
                   <span>Expandir</span>
@@ -362,12 +370,19 @@ function HomePage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="shrink-0 gap-1.5 border-border/60 bg-input/60 px-2.5"
+                  className="shrink-0 gap-1 border-border/60 bg-input/60 px-2"
+                  aria-label="Recolher todos os setores"
                   onClick={() => setOpenSectors([])}
                 >
                   <ChevronUp className="h-4 w-4" />
                   <span>Recolher</span>
                 </Button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+              <div className="mr-auto flex flex-wrap items-center gap-2">
                 <StockColumnsSelect />
               </div>
               <StockGroupsSheet filter={groupFilter} onFilterChange={setGroupFilter} />
@@ -396,7 +411,11 @@ function HomePage() {
               <StockSortSelect />
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <div className="mt-3 md:hidden">
+            <MobileFunctionCarousel items={mobileFunctions} />
+          </div>
+
+          <div className="mt-3 hidden flex-wrap items-center justify-end gap-2 md:flex">
               <Button asChild variant="outline" className="shrink-0 gap-1.5 border-border/60 bg-input/60 px-2.5">
                 <Link to="/busca-avancada" aria-label="Busca Avançada">
                   <Search className="h-4 w-4" />

@@ -1,3 +1,8 @@
+# Tela inicial no smartphone
+- [x] Criar carrossel circular dos menus principais, com pressão para arrastar, parada no item central e toque curto para abrir.
+- [x] Fixar Expandir e Recolher ao lado da busca no cabeçalho da tela inicial.
+- [x] Oito testes passaram; toque real abriu Busca e Índices, arrastos não abriram funções, cinco setores expandiram/recolheram e o menu desktop foi preservado. Build OK.
+
 # Gráficos no smartphone
 - [x] Detectar telas de celular e exibir um gráfico por vez na janela da carteira, preservando dois por página em telas maiores.
 - [x] Adicionar navegação para o ativo anterior e o próximo ativo da carteira no cabeçalho dos gráficos móveis.
