@@ -30,7 +30,7 @@ function ChartCell({ ticker, source, delay }: { ticker: string; source: Source; 
   }, [delay]);
 
   return (
-    <div className="flex min-h-[320px] min-w-0 flex-col bg-background md:min-h-0">
+    <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-background">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-1.5 font-mono text-xs font-semibold">
         {ticker}
         <ChartHoldingSummary ticker={ticker} />
@@ -41,7 +41,7 @@ function ChartCell({ ticker, source, delay }: { ticker: string; source: Source; 
           key={`${source}-${ticker}`}
           title={`Gráfico ${source === "cma" ? "em tempo real" : "TradingView"} de ${ticker}`}
           src={source === "cma" ? cmaTopChartUrl(ticker) : tradingViewUrl(ticker)}
-          className="h-full w-full border-0"
+          className="block h-full min-h-0 w-full min-w-0 border-0"
           allow="clipboard-write; fullscreen"
           referrerPolicy="origin-when-cross-origin"
           loading="eager"
@@ -68,17 +68,17 @@ export function PortfolioChartsGrid({ tickers }: { tickers: string[] }) {
           Gráficos
         </Button>
       </DialogTrigger>
-      <DialogContent aria-describedby={undefined} className="left-0 top-0 h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0 p-0 sm:p-0">
-        <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-3 py-2 pr-12 sm:px-4 sm:pr-14">
-          <DialogTitle className="flex min-w-0 items-center gap-2 text-sm">
+      <DialogContent aria-describedby={undefined} className="chart-screen grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-2 py-2 sm:flex sm:flex-wrap sm:px-4 sm:pr-14">
+          <DialogTitle className="col-span-2 flex min-w-0 items-center gap-2 pr-10 text-sm sm:pr-0">
             <ChartCandlestick className="h-4 w-4 shrink-0 text-primary" />
             <span className="truncate">Gráficos da carteira · {source === "cma" ? "tempo real" : "TradingView"}</span>
           </DialogTitle>
-          <span className="flex shrink-0 gap-1">
+          <span className="col-span-2 flex shrink-0 gap-1 sm:col-auto">
             <Button type="button" size="sm" variant={source === "cma" ? "default" : "outline"} onClick={() => setSource("cma")}>Tempo real</Button>
             <Button type="button" size="sm" variant={source === "tv" ? "default" : "outline"} onClick={() => setSource("tv")}>TradingView</Button>
           </span>
-          <div className="ml-auto flex shrink-0 items-center gap-1 text-xs text-muted-foreground sm:gap-2">
+          <div className="col-span-2 flex min-w-0 items-center justify-between gap-1 text-xs text-muted-foreground sm:ml-auto sm:gap-2">
             <Button
               size={isMobile ? "sm" : "icon"}
               variant="ghost"
@@ -106,7 +106,7 @@ export function PortfolioChartsGrid({ tickers }: { tickers: string[] }) {
             </Button>
           </div>
         </div>
-        <div key={`${source}-${current}-${visible.join(",")}`} className="grid min-h-0 grid-cols-1 gap-px overflow-auto bg-border md:grid-cols-2 md:grid-rows-1">
+        <div key={`${source}-${current}-${visible.join(",")}`} className="grid min-h-0 min-w-0 grid-cols-1 grid-rows-1 gap-px overflow-hidden bg-border md:grid-cols-2">
           {visible.map((ticker, index) => (
             <ChartCell key={ticker} ticker={ticker} source={source} delay={chartLoadDelay(index, source === "cma")} />
           ))}

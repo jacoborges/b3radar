@@ -41,3 +41,4 @@
 - PortfolioChartsGrid staggers real-time iframe starts via chartLoadDelay and cancels pending timers on page/source changes or close, avoiding simultaneous provider requests without waiting for iframe load events.
 - Chart headers share ChartHoldingSummary, usePortfolioHoldings and the per-ticker quote cache; reuse PortfolioRebalanceButton as a nested dialog so chart state and financial calculations remain unchanged. Highlight inherits ticker sizing and respects reduced motion.
 - Keep mobile carousel gestures in the pure mobile-carousel helper; track drag movement across the full gesture and preserve vertical touch scrolling so swipes never trigger navigation.
+- Chart dialogs share chart-screen dynamic viewport/safe-area sizing and minmax grid tracks; mobile detail charts use viewport height instead of aspect-video so headers never push embedded charts beyond the screen.

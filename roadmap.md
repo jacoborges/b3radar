@@ -5,6 +5,7 @@
 - [x] Oito testes passaram; toque real abriu Busca e Índices, arrastos não abriram funções, cinco setores expandiram/recolheram e o menu desktop foi preservado. Build OK.
 
 # Gráficos no smartphone
+- [x] Ajustar dimensões e controles dos gráficos individuais, grade e ficha à tela útil; nove testes passaram, carteira autenticada conferida em 320×568, 390×844, 740×360 e desktop, com troca de ativo/fontes e gráfico da ficha sem corte lateral. CMA manteve carregamento externo pendente; TradingView renderizou.
 - [x] Detectar telas de celular e exibir um gráfico por vez na janela da carteira, preservando dois por página em telas maiores.
 - [x] Adicionar navegação para o ativo anterior e o próximo ativo da carteira no cabeçalho dos gráficos móveis.
 - [x] Nove testes passaram; carteira autenticada confirmou BRSR6/TAEE4 na grade e oito ativos no gráfico individual, avançar/voltar, TradingView, celular e desktop sem erros. Build OK.

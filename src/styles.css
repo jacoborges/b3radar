@@ -76,6 +76,55 @@
   font: inherit;
 }
 
+/* Tela útil do gráfico acompanha as barras do navegador e a rotação. */
+html:has(.chart-screen, .stock-detail-screen),
+body:has(.chart-screen, .stock-detail-screen) {
+  overflow: clip;
+  max-width: 100dvw;
+}
+.chart-screen {
+  inset: 0;
+  width: 100dvw;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  transform: none;
+  translate: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.chart-screen > button:last-child {
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: max(0.5rem, env(safe-area-inset-right));
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 767px) {
+  .stock-detail-screen {
+    inset: 0;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: hidden;
+    width: 100dvw;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    transform: none;
+    translate: none;
+    border-radius: 0;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  }
+  .stock-detail-screen > * {
+    min-width: 0;
+  }
+  .stock-detail-chart {
+    height: max(12rem, calc(100dvh - 12rem));
+    max-height: none;
+    aspect-ratio: auto;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

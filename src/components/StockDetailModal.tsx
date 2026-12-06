@@ -280,7 +280,7 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
 
   return (
     <Dialog open={!!stock} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-6xl border-border/60">
+      <DialogContent className="stock-detail-screen max-w-6xl border-border/60">
         {stock && (
           <>
             <DialogHeader>
@@ -351,18 +351,18 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
               </DialogDescription>
             </DialogHeader>
 
-            <section className="mt-4 rounded-xl border border-border/60 bg-card p-4">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            <section className="mt-4 min-w-0 rounded-xl border border-border/60 bg-card p-2 sm:p-4">
+              <div className="mb-3 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:justify-between">
+                <h2 className="col-span-2 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Gráfico — {chartSource === "cma" ? "CMA TopChart (tempo real)" : "TradingView"}
                   {ticker && <ChartHoldingSummary ticker={ticker} />}
                 </h2>
-                <span className="flex gap-1">
+                <span className="col-span-2 flex shrink-0 gap-1">
                   <Button type="button" size="sm" variant={chartSource === "tv" ? "default" : "outline"} onClick={() => { setChartLoaded(false); setChartSource("tv"); }}>TradingView</Button>
                   <Button type="button" size="sm" variant={chartSource === "cma" ? "default" : "outline"} onClick={() => { setChartLoaded(false); setChartSource("cma"); }}>Tempo real</Button>
                 </span>
               </div>
-              <div className="relative mx-auto aspect-video max-h-[70dvh] w-full overflow-hidden rounded-lg border border-border/40 bg-background landscape:max-h-[80dvh]">
+              <div className="stock-detail-chart relative mx-auto aspect-video max-h-[70dvh] w-full min-w-0 overflow-hidden rounded-lg border border-border/40 bg-background landscape:max-h-[80dvh]">
                 {!chartLoaded && (
                   <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
                     Carregando gráfico…

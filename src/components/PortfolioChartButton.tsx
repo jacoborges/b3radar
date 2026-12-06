@@ -50,14 +50,16 @@ export function PortfolioChartButton({ ticker, symbol, realtime = !symbol }: { t
           Ver gráfico
         </Button>
       </DialogTrigger>
-      <DialogContent aria-describedby={undefined} className="left-0 top-0 h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0 p-0 sm:p-0">
-        <DialogTitle className="flex min-h-14 flex-wrap items-center gap-2 border-b border-border px-3 py-2 pr-12 text-sm sm:px-4 sm:pr-14">
-          <ChartCandlestick className="h-4 w-4 shrink-0 text-primary" />
-          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span>{activeTicker} · {source === "cma" ? "CMA TopChart (tempo real)" : "TradingView"}</span>
+      <DialogContent aria-describedby={undefined} className="chart-screen grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-2 py-2 text-sm md:flex md:flex-wrap md:px-4">
+          <DialogTitle className="col-span-2 flex min-w-0 items-center gap-2 pr-10 text-sm md:pr-0">
+            <ChartCandlestick className="h-4 w-4 shrink-0 text-primary" />
+            <span className="min-w-0 truncate">{activeTicker} · {source === "cma" ? "CMA TopChart" : "TradingView"}</span>
+          </DialogTitle>
+          <span className="col-span-2 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 md:min-w-64 md:flex-1">
             {!symbol && <ChartHoldingSummary ticker={activeTicker} />}
           </span>
-          <span className="ml-auto flex flex-wrap items-center gap-1">
+          <span className="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-2 md:ml-auto md:pr-10">
             {!symbol && <PortfolioChartNavigation ticker={activeTicker} onNavigate={navigateTo} />}
             {realtime && (
               <span className="flex gap-1">
@@ -66,14 +68,14 @@ export function PortfolioChartButton({ ticker, symbol, realtime = !symbol }: { t
               </span>
             )}
           </span>
-        </DialogTitle>
+        </div>
         <div className="relative min-h-0 min-w-0">
           {!loaded && <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">Carregando gráfico…</div>}
           <iframe
             key={`${source}-${activeTicker}`}
             title={`Gráfico ${source === "cma" ? "CMA" : "TradingView"} ${activeTicker}`}
             src={source === "cma" ? cmaTopChartUrl(activeTicker) : `https://s.tradingview.com/widgetembed/?${params.toString()}`}
-            className="h-full w-full border-0"
+            className="block h-full min-h-0 w-full min-w-0 border-0"
             allow="clipboard-write; fullscreen"
             referrerPolicy="origin-when-cross-origin"
             onLoad={() => setLoaded(true)}
