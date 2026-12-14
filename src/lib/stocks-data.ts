@@ -41,7 +41,7 @@ export interface Stock {
   variacaoDia: number;
   precoD1: number;
   /** Fonte da cotação ao vivo (brapi, hgbrasil, bolsai), quando houver. */
-  fonteCotacao?: "brapi" | "hgbrasil" | "bolsai";
+  fonteCotacao?: "brapi" | "hgbrasil" | "bolsai" | "b3";
   varD1: number;
   precoD7: number;
   varD7: number;

@@ -63,11 +63,10 @@ export function DataProvidersSettings() {
     <section className="mt-6 rounded-xl border border-border/60 bg-card p-5 md:p-6">
       <div className="flex items-center gap-2">
         <Layers className="h-4 w-4 text-primary" />
-        <h2 className="text-base font-semibold">Fontes de dados (modo híbrido)</h2>
+        <h2 className="text-base font-semibold">Provedores anteriores · configurações preservadas</h2>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Combine a BRAPI com outras fontes para manter preços e indicadores sempre atualizados. As chaves
-        ficam salvas na sua conta e só são usadas no servidor.
+        Estes modos de cotação só voltam a operar ao escolher “Retomar provedores anteriores” acima. As chaves permanecem salvas. Proventos complementares já existentes são preservados.
       </p>
 
       <div className="mt-4 grid gap-2 sm:grid-cols-3">

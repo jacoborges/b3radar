@@ -22,6 +22,7 @@ export type Database = {
           value: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
@@ -38,6 +39,49 @@ export type Database = {
         }
         Relationships: []
       }
+      b3_daily_quotes: {
+        Row: {
+          close: number
+          date: string
+          high: number | null
+          imported_at: string
+          isin: string | null
+          low: number | null
+          open: number | null
+          source_url: string
+          ticker: string
+          trades: number | null
+          volume: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          close: number
+          date: string
+          high?: number | null
+          imported_at?: string
+          isin?: string | null
+          low?: number | null
+          open?: number | null
+          source_url: string
+          ticker: string
+          trades?: number | null
+          volume?: number | null
+        }
+        Update: {
+          close?: number
+          date?: string
+          high?: number | null
+          imported_at?: string
+          isin?: string | null
+          low?: number | null
+          open?: number | null
+          source_url?: string
+          ticker?: string
+          trades?: number | null
+          volume?: number | null
+        }
+        Relationships: []
+      }
       brokers: {
         Row: {
           created_at: string
@@ -45,6 +89,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -59,37 +104,109 @@ export type Database = {
         }
         Relationships: []
       }
+      cvm_accounts: {
+        Row: {
+          account: string
+          cnpj: string
+          description: string
+          imported_at: string
+          period_end: string
+          period_start: string
+          report: string
+          source_url: string
+          statement: string
+          value: number
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          account: string
+          cnpj: string
+          description: string
+          imported_at?: string
+          period_end: string
+          period_start: string
+          report: string
+          source_url: string
+          statement: string
+          value: number
+          version: number
+        }
+        Update: {
+          account?: string
+          cnpj?: string
+          description?: string
+          imported_at?: string
+          period_end?: string
+          period_start?: string
+          report?: string
+          source_url?: string
+          statement?: string
+          value?: number
+          version?: number
+        }
+        Relationships: []
+      }
+      cvm_issuers: {
+        Row: {
+          cnpj: string
+          cvm_code: string
+          name: string
+          source_url: string
+          ticker: string
+          verified_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cnpj: string
+          cvm_code: string
+          name: string
+          source_url: string
+          ticker: string
+          verified_at?: string
+        }
+        Update: {
+          cnpj?: string
+          cvm_code?: string
+          name?: string
+          source_url?: string
+          ticker?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
       dividend_cache: {
         Row: {
           error: string | null
-          eventos_cash: Json
+          eventos_cash: NonNullable<Json>
           fetched_at: string
           fonte: string | null
-          historico: Json
-          historico_completo: Json
-          provisionados: Json
+          historico: NonNullable<Json>
+          historico_completo: NonNullable<Json>
+          provisionados: NonNullable<Json>
           ticker: string
           trading_name: string | null
         }
+        ComputedFields: never
         Insert: {
           error?: string | null
-          eventos_cash?: Json
+          eventos_cash?: NonNullable<Json>
           fetched_at?: string
           fonte?: string | null
-          historico?: Json
-          historico_completo?: Json
-          provisionados?: Json
+          historico?: NonNullable<Json>
+          historico_completo?: NonNullable<Json>
+          provisionados?: NonNullable<Json>
           ticker: string
           trading_name?: string | null
         }
         Update: {
           error?: string | null
-          eventos_cash?: Json
+          eventos_cash?: NonNullable<Json>
           fetched_at?: string
           fonte?: string | null
-          historico?: Json
-          historico_completo?: Json
-          provisionados?: Json
+          historico?: NonNullable<Json>
+          historico_completo?: NonNullable<Json>
+          provisionados?: NonNullable<Json>
           ticker?: string
           trading_name?: string | null
         }
@@ -101,6 +218,7 @@ export type Database = {
           series_code: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           date: string
           series_code: string
@@ -136,6 +254,7 @@ export type Database = {
           unit: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           code: string
@@ -170,20 +289,49 @@ export type Database = {
         Row: {
           fetched_at: string
           kind: string
-          payload: Json
+          payload: NonNullable<Json>
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           fetched_at?: string
           kind: string
-          payload: Json
+          payload: NonNullable<Json>
           ticker: string
         }
         Update: {
           fetched_at?: string
           kind?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           ticker?: string
+        }
+        Relationships: []
+      }
+      market_imports: {
+        Row: {
+          error: string | null
+          row_count: number
+          scope: string
+          source: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          error?: string | null
+          row_count?: number
+          scope: string
+          source: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          error?: string | null
+          row_count?: number
+          scope?: string
+          source?: string
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -198,6 +346,7 @@ export type Database = {
           ticker: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           filled_at?: string | null
@@ -239,6 +388,7 @@ export type Database = {
           ticker: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bought_at?: string
           created_at?: string
@@ -280,6 +430,7 @@ export type Database = {
           ticker: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -319,6 +470,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           broker_id?: string | null
           created_at?: string
@@ -353,6 +505,7 @@ export type Database = {
           suspended: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -380,6 +533,7 @@ export type Database = {
           ticker: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bought_at?: string
           created_at?: string
@@ -418,6 +572,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -441,6 +596,7 @@ export type Database = {
           id: string
           ticker: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -472,6 +628,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -500,6 +657,7 @@ export type Database = {
           signed_out_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_session_id: string
           created_at?: string
@@ -535,6 +693,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -558,12 +717,14 @@ export type Database = {
           hgbrasil_key: string | null
           monthly_sales_limit: number
           partnr_key: string | null
-          sector_presets: Json
+          public_data_enabled: boolean
+          sector_presets: NonNullable<Json>
           selected_sectors: Json | null
           stock_columns: Json | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bolsai_key?: string | null
           brapi_token?: string | null
@@ -572,7 +733,8 @@ export type Database = {
           hgbrasil_key?: string | null
           monthly_sales_limit?: number
           partnr_key?: string | null
-          sector_presets?: Json
+          public_data_enabled?: boolean
+          sector_presets?: NonNullable<Json>
           selected_sectors?: Json | null
           stock_columns?: Json | null
           updated_at?: string
@@ -586,7 +748,8 @@ export type Database = {
           hgbrasil_key?: string | null
           monthly_sales_limit?: number
           partnr_key?: string | null
-          sector_presets?: Json
+          public_data_enabled?: boolean
+          sector_presets?: NonNullable<Json>
           selected_sectors?: Json | null
           stock_columns?: Json | null
           updated_at?: string
@@ -605,6 +768,28 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      latest_b3_quotes: {
+        Args: { tickers: string[] }
+        Returns: {
+          close: number
+          date: string
+          previous_close: number
+          ticker: string
+          volume: number
+        }[]
+      }
+      latest_cvm_list_metrics: {
+        Args: { tickers: string[] }
+        Returns: {
+          divida_patrimonio: number
+          liquidez_corrente: number
+          margem_ebit: number
+          margem_liquida: number
+          period_end: string
+          roe: number
+          ticker: string
+        }[]
       }
       record_portfolio_sale: {
         Args: {

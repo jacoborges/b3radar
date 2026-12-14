@@ -64,6 +64,34 @@
       "when": 1794494914398,
       "tag": "0008_brokers",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797291659486,
+      "tag": "0009_public_market_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797291710518,
+      "tag": "0010_retain_cvm_statement_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797291781163,
+      "tag": "0011_public_quotes_latest",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797292085652,
+      "tag": "0012_latest_cvm_list_metrics",
+      "breakpoints": true
     }
   ]
 }

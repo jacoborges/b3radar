@@ -1,3 +1,4 @@
+import { PublicMarketDataPanel } from "@/components/PublicMarketDataPanel";
 import { cmaTopChartUrl, tradingViewChartUrl } from "@/lib/chart-urls";
 import { useChartMobile } from "@/hooks/use-chart-mobile";
 import { ChartHoldingSummary } from "@/components/ChartHoldingSummary";
@@ -134,7 +135,7 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
 
     // Merge fundamentalistas: sempre priorizar Fundamentus (baseStock já vem do snapshot).
     // brapi não sobrescreve mais nenhum campo fundamentalista nem preço/valor de mercado/liquidez.
-    const merged: Stock = { ...stock };
+    const merged: Stock = { ...stock, precosAnuais: [], anosPrecoAcimaSelic: 0 };
 
     // Sobrescreve campos numéricos com os dados ao vivo do detalhes.php quando disponíveis.
     const f = liveFund?.fields;
@@ -179,6 +180,7 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
 
     // Série real de preços (Yahoo Finance) substitui a série sintética.
     const reais = priceHistory?.anos ?? [];
+    if (priceHistory?.fonte === "b3" || priceHistory?.error) { merged.precosAnuais = []; merged.anosPrecoAcimaSelic = 0; }
     if (reais.length > 0) {
       merged.precosAnuais = reais.map((p) => {
         const selic = SELIC[p.year] ?? 12;
@@ -220,7 +222,7 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
   const sourceLabel = fundLoading
     ? "Atualizando fundamentos…"
     : liveOk
-      ? `Fundamentos: Fundamentus (ao vivo${liveTime ? ` · ${liveTime}` : ""}) · Proventos: ${proventosOk ? "B3" : "—"}`
+      ? liveFund?.fonte === "cvm" ? `Fundamentos CVM anuais · ${liveFund.updatedAt.slice(0,10)} (campos complementares: Fundamentus) · Proventos: B3` : `Fundamentos: Fundamentus (ao vivo${liveTime ? ` · ${liveTime}` : ""}) · Proventos: ${proventosOk ? "B3" : "—"}`
       : isLoading
         ? "Carregando dados reais…"
         : proventosOk
@@ -393,6 +395,7 @@ export function StockDetailModal({ stock: baseStock, onClose }: Props) {
               </div>
             </section>
 
+            {ticker && <PublicMarketDataPanel ticker={ticker} />}
             <section className="mt-8 rounded-xl border border-border/60 bg-card p-4">
               <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Dados e Indicadores Fundamentalistas

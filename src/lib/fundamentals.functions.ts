@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const inputSchema = z.object({
   ticker: z.string().trim().min(4).max(7).toUpperCase(),
@@ -23,7 +24,7 @@ export interface TickerFundamentals {
 
 export interface TickerFundamentalsResult {
   fundamentals: TickerFundamentals | null;
-  fonte: "brapi" | null;
+  fonte: "brapi" | "cvm" | null;
   error: string | null;
 }
 
@@ -70,8 +71,14 @@ function pct(v: unknown): number | null {
 }
 
 export const getTickerFundamentals = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data) => inputSchema.parse(data))
-  .handler(async ({ data }): Promise<TickerFundamentalsResult> => {
+  .handler(async ({ data, context }): Promise<TickerFundamentalsResult> => {
+    const { publicMode, publicFundamentalFields } = await import("./public-market.server");
+    if (await publicMode(context.supabase, context.userId)) {
+      const f = await publicFundamentalFields(context.supabase,data.ticker);
+      return {fundamentals:f ? {pl:null,pvp:null,dy:null,valorMercado:null,liquidezDiaria:null,preco:null,...f}:null,fonte:f?"cvm":null,error:f?null:"BRAPI adormecida; importe demonstrativos CVM em Ajustes."};
+    }
     const ticker = data.ticker;
     const token = data.token ?? process.env.BRAPI_TOKEN;
 
@@ -137,7 +144,7 @@ export const getTickerFundamentals = createServerFn({ method: "POST" })
 
       setResponseHeader(
         "cache-control",
-        "public, s-maxage=3600, stale-while-revalidate=86400",
+        "no-store",
       );
 
       return {

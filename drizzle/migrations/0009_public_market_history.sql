@@ -1,0 +1,16 @@
+ALTER TABLE public.user_settings ADD COLUMN public_data_enabled boolean NOT NULL DEFAULT true;
+CREATE TABLE public.b3_daily_quotes (ticker text NOT NULL, date date NOT NULL, open numeric, high numeric, low numeric, close numeric NOT NULL, volume numeric, trades bigint, isin text, source_url text NOT NULL, imported_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(ticker,date));
+CREATE TABLE public.cvm_issuers (ticker text PRIMARY KEY, cnpj text NOT NULL, cvm_code text NOT NULL, name text NOT NULL, source_url text NOT NULL, verified_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX cvm_issuers_cnpj_idx ON public.cvm_issuers(cnpj);
+CREATE TABLE public.cvm_accounts (cnpj text NOT NULL, period_end date NOT NULL, period_start date NOT NULL, report text NOT NULL, statement text NOT NULL, account text NOT NULL, description text NOT NULL, value numeric NOT NULL, version integer NOT NULL, source_url text NOT NULL, imported_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(cnpj,period_end,period_start,report,statement,account));
+CREATE TABLE public.market_imports (scope text PRIMARY KEY, source text NOT NULL, row_count integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'running', error text, updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.b3_daily_quotes, public.cvm_issuers, public.cvm_accounts, public.market_imports TO authenticated;
+GRANT ALL ON public.b3_daily_quotes, public.cvm_issuers, public.cvm_accounts, public.market_imports TO service_role;
+ALTER TABLE public.b3_daily_quotes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.cvm_issuers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.cvm_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.market_imports ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Authenticated read B3 quotes" ON public.b3_daily_quotes FOR SELECT TO authenticated USING(true);
+CREATE POLICY "Authenticated read CVM issuers" ON public.cvm_issuers FOR SELECT TO authenticated USING(true);
+CREATE POLICY "Authenticated read CVM accounts" ON public.cvm_accounts FOR SELECT TO authenticated USING(true);
+CREATE POLICY "Authenticated read imports" ON public.market_imports FOR SELECT TO authenticated USING(true);

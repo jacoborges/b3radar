@@ -1,0 +1,3 @@
+CREATE FUNCTION public.latest_b3_quotes(tickers text[]) RETURNS TABLE(ticker text,date date,close numeric,previous_close numeric,volume numeric) LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT requested.ticker,q.date,q.close,q.previous_close,q.volume FROM (SELECT DISTINCT unnest(tickers[1:200]) AS ticker) requested CROSS JOIN LATERAL (SELECT x.date,x.close,lead(x.close) OVER (ORDER BY x.date DESC) AS previous_close,x.volume FROM public.b3_daily_quotes x WHERE x.ticker=requested.ticker ORDER BY x.date DESC LIMIT 1) q $$;
+REVOKE ALL ON FUNCTION public.latest_b3_quotes(text[]) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.latest_b3_quotes(text[]) TO authenticated,service_role;

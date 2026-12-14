@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import snapshot from "./stocks-fundamentus.json";
 
 /**
@@ -16,7 +17,7 @@ export interface RawStockRow {
 
 export interface StocksPayload {
   rows: RawStockRow[];
-  fonte: "fundamentus" | "snapshot";
+  fonte: "fundamentus" | "snapshot" | "cvm";
   updatedAt: string;
   error: string | null;
 }
@@ -129,29 +130,32 @@ async function fetchFundamentusHtml(): Promise<string> {
   }
 }
 
-export const getAllStocks = createServerFn({ method: "GET" }).handler(
-  async (): Promise<StocksPayload> => {
+export const getAllStocks = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(
+  async ({ context }): Promise<StocksPayload> => {
     // Cache HTTP: 1h fresco, 24h stale-while-revalidate.
     setResponseHeader(
       "cache-control",
-      "public, s-maxage=3600, stale-while-revalidate=86400",
+      "no-store",
     );
 
     try {
       const html = await fetchFundamentusHtml();
-      const rows = parseFundamentus(html);
+      const { mergePublicList } = await import("./public-market.server");
+      const { rows, official } = await mergePublicList(context.supabase, context.userId, parseFundamentus(html));
       return {
         rows,
-        fonte: "fundamentus",
+        fonte: official ? "cvm" : "fundamentus",
         updatedAt: new Date().toISOString(),
         error: null,
       };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error("[getAllStocks] fallback para snapshot:", msg);
+      const { mergePublicList } = await import("./public-market.server");
+      const merged = await mergePublicList(context.supabase, context.userId, SNAPSHOT);
       return {
-        rows: SNAPSHOT,
-        fonte: "snapshot",
+        rows: merged.rows,
+        fonte: merged.official ? "cvm" : "snapshot",
         updatedAt: new Date().toISOString(),
         error: msg,
       };
@@ -183,7 +187,7 @@ export interface TickerFundamentusFields {
 export interface TickerFundamentusPayload {
   ticker: string;
   fields: TickerFundamentusFields | null;
-  fonte: "fundamentus" | null;
+  fonte: "fundamentus" | "cvm" | null;
   updatedAt: string;
   error: string | null;
 }
@@ -248,12 +252,22 @@ function numOrNull(s: string | undefined): number | null {
 }
 
 export const getTickerFundamentus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data) => tickerSchema.parse(data))
-  .handler(async ({ data }): Promise<TickerFundamentusPayload> => {
+  .handler(async ({ data, context }): Promise<TickerFundamentusPayload> => {
+    const { publicMode, publicFundamentalFields, issuerPeriods } = await import("./public-market.server");
+    if (await publicMode(context.supabase, context.userId)) {
+      const f = await publicFundamentalFields(context.supabase, data.ticker);
+      if (f) {
+        const {periods} = await issuerPeriods(context.supabase,data.ticker);
+        const period = [...periods].reverse().find(p=>p.report === "DFP");
+        return {ticker:data.ticker,fields:{preco:null,pl:null,pvp:null,dy:null,roic:null,cagrLucros5a:null,valorMercado:null,liquidezDiaria:null,...f},fonte:"cvm",updatedAt:period?.date ?? new Date().toISOString(),error:null};
+      }
+    }
     const ticker = data.ticker;
     setResponseHeader(
       "cache-control",
-      "public, s-maxage=900, stale-while-revalidate=3600",
+      "no-store",
     );
 
     try {

@@ -1,7 +1,8 @@
 import { useProviderUsage } from "@/hooks/use-provider-usage";
 import type { ProviderId } from "@/lib/providers/merge";
 
-export const PROVIDER_LABEL: Record<ProviderId, string> = {
+export const PROVIDER_LABEL: Record<ProviderId | "b3", string> = {
+  b3: "B3 · fechamento",
   brapi: "BRAPI",
   hgbrasil: "HG Brasil",
   bolsai: "Bolsai",

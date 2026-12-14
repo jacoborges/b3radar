@@ -57,15 +57,17 @@ export const getSectorRanking = createServerFn({ method: "POST" })
       })
       .parse(data),
   )
-  .handler(async ({ data }): Promise<RankingResult> => {
+  .handler(async ({ data, context }): Promise<RankingResult> => {
     const hoje = new Date().toISOString().slice(0, 10);
     const dataInicio = periodStart(hoje, data.period);
     const { mapLimit } = await import("./proventos.server");
     const { readCachedTicker, refreshOneTicker } = await import("./proventos-cache.server");
 
+    const { publicMode, quoteHistory } = await import("./public-market.server");
+    const official = await publicMode(context.supabase, context.userId);
     const rows = await mapLimit(data.tickers, 6, async (ticker) => {
       const [series, prov] = await Promise.all([
-        fetchDailySeries(ticker),
+        official ? quoteHistory(context.supabase, ticker, dataInicio, hoje) : fetchDailySeries(ticker),
         readCachedTicker(ticker, ONE_DAY * 2)
           .then((c) => c ?? refreshOneTicker(ticker))
           .catch(() => null),

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export interface LiveQuote {
   ticker: string;
@@ -8,7 +9,7 @@ export interface LiveQuote {
   previousClose: number | null;
   updatedAt: string; // ISO
   /** Fonte do preço (brapi, hgbrasil, bolsai). */
-  source?: "brapi" | "hgbrasil" | "bolsai";
+  source?: "brapi" | "hgbrasil" | "bolsai" | "b3";
 }
 
 const inputSchema = z.object({
@@ -129,11 +130,24 @@ function friendlyError(f: BrapiFailure): string {
 }
 
 export const fetchLiveQuotes = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data) => inputSchema.parse(data))
-  .handler(async ({ data }): Promise<{ quotes: LiveQuote[]; error: string | null; requests?: number }> => {
+  .handler(async ({ data, context }): Promise<{ quotes: LiveQuote[]; error: string | null; requests?: number; publicMode?: boolean }> => {
     const tickers = Array.from(new Set(data.tickers.map((t) => t.toUpperCase())));
     if (tickers.length === 0) return { quotes: [], error: null };
 
+    const { publicMode, importOfficial } = await import("./public-market.server");
+    if (await publicMode(context.supabase, context.userId)) {
+      const { completedTradingDates } = await import("./public-market");
+      // One daily B3 file refreshes all instruments; the shared import lock/cache prevents duplicate downloads.
+      for (const date of completedTradingDates(new Date())) {
+        try { const imported = await importOfficial(context.supabase, tickers[0]!, Number(date.slice(0,4)), "B3", date); if (imported.rows > 0) break; } catch { /* holiday or unavailable file: keep the last dated close */ }
+      }
+      const { data: rows, error } = await context.supabase.rpc("latest_b3_quotes", { tickers });
+      if (error) throw new Error("Não foi possível consultar os fechamentos B3.");
+      const quotes: LiveQuote[] = (rows ?? []).map(q => ({ ticker: q.ticker, price: q.close, previousClose: q.previous_close, changePercent: q.previous_close ? (q.close / q.previous_close - 1) * 100 : 0, updatedAt: `${q.date}T21:00:00Z`, source: "b3" }));
+      return { quotes, error: quotes.length < tickers.length ? "BRAPI adormecida; importe os pregões B3 em Ajustes. Últimos preços conhecidos preservados." : null, requests: 0, publicMode: true };
+    }
     const token = data.token ?? process.env.BRAPI_TOKEN;
 
     try {

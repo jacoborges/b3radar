@@ -667,7 +667,7 @@ function StockTable({
                       {s.fonteCotacao && s.fonteCotacao !== "brapi" && (
                         <span
                           className="rounded px-1 text-[9px] uppercase tracking-wide text-muted-foreground ring-1 ring-border/50"
-                          title={`Preço vindo de ${PROVIDER_LABEL[s.fonteCotacao]} (modo híbrido)`}
+                          title={s.fonteCotacao === "b3" ? "Último fechamento B3 importado; não é cotação em tempo real" : `Preço vindo de ${PROVIDER_LABEL[s.fonteCotacao]} (modo híbrido)`}
                         >
                           {PROVIDER_LABEL[s.fonteCotacao]}
                         </span>
@@ -726,7 +726,8 @@ function LiveBadge({
       ? "var(--color-success)"
       : "var(--color-warning)";
 
-  const label = hasError
+  const official = (sources["b3"] ?? 0) > 0;
+  const label = official ? `Fechamentos B3 · ${count} tickers · ${updatedAt?.toLocaleDateString("pt-BR") ?? "—"}${hasError ? " · parcial" : ""}` : hasError
     ? "Cotações indisponíveis"
     : updatedAt
       ? `Ao vivo · ${count} tickers · ${time}`
@@ -766,19 +767,19 @@ function DataSourceBadge({
   updatedAt,
   error,
 }: {
-  fonte: "fundamentus" | "snapshot";
+  fonte: "fundamentus" | "snapshot" | "cvm";
   updatedAt: Date;
   error: string | null;
 }) {
   const diffMin = Math.max(0, Math.round((Date.now() - updatedAt.getTime()) / 60000));
   const ago =
     diffMin < 1 ? "agora" : diffMin < 60 ? `${diffMin} min` : `${Math.round(diffMin / 60)} h`;
-  const isLive = fonte === "fundamentus";
+  const isLive = fonte !== "snapshot";
   const color = isLive ? "var(--color-success)" : "var(--color-warning)";
-  const label = isLive
+  const label = fonte === "cvm" ? "CVM · dados anuais + Fundamentus" : isLive
     ? `Fundamentus · ${ago}`
     : "Snapshot offline";
-  const title = isLive
+  const title = fonte === "cvm" ? "Indicadores anuais confirmados pela CVM, demais campos preservados do Fundamentus; datas dos demonstrativos na ficha do ativo." : isLive
     ? `Dados fundamentalistas atualizados do Fundamentus ${ago === "agora" ? "agora" : `há ${ago}`}. Cache de 1 h.`
     : `Não foi possível consultar o Fundamentus (${error ?? "erro desconhecido"}). Usando snapshot local.`;
 

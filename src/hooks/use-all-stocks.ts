@@ -19,7 +19,7 @@ export interface UseAllStocksResult {
   stocks: Stock[];
   /** todos os setores disponíveis (sem o filtro "Visualizar somente") */
   sectors: string[];
-  fonte: "fundamentus" | "snapshot";
+  fonte: "fundamentus" | "snapshot" | "cvm";
   updatedAt: Date;
   error: string | null;
   isFetching: boolean;

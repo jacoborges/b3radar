@@ -70,3 +70,9 @@
 - [x] Mostrar termômetro transparente, risco-país datado e fontes dos indicadores sem cotação confirmada; EMBI de 30/07/2024 identificado como histórico, fora do score.
 - [x] Quatro testes passaram; página autenticada, atualização e detalhes verificados em desktop e celular, sem erros e sem ultrapassar margens. Build OK.
 - [ ] Integrar CDS 5 anos, S&P Brazil BMI/40, Dow Jones Brazil Titans 20 ADR, DDI, curva DI, volatilidade implícita do real e ratings atuais: dependem de fontes externas confirmadas, algumas licenciadas; exibidos como indisponíveis com links de consulta, sem valores inventados.
+
+# Fontes públicas CVM/B3
+- [ ] Implementar coleta limitada e armazenamento de históricos oficiais.
+- [ ] Integrar preços, fundamentos e valuation; preservar BRAPI adormecida.
+- [ ] Mostrar importação, cobertura e históricos na ficha do ativo.
+- [ ] Testar cálculos, importação e interface.

@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { MonthlySalesLimitSettings } from "@/components/MonthlySalesLimitSettings";
+import { PublicMarketDataPanel } from "@/components/PublicMarketDataPanel";
 import { DataProvidersSettings } from "@/components/DataProvidersSettings";
 import { BrokersPanel } from "@/components/BrokersPanel";
 import { useBrapiToken } from "@/hooks/use-live-quotes";
@@ -101,7 +102,7 @@ function SettingsPage() {
             <h2 className="text-base font-semibold">Token brapi.dev</h2>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            As cotações em tempo real vêm da{" "}
+            Configuração preservada para retomar as cotações da{" "}
             <a
               href="https://brapi.dev"
               target="_blank"
@@ -111,11 +112,8 @@ function SettingsPage() {
               brapi.dev
               <ExternalLink className="h-3 w-3" />
             </a>
-            . Sem token o serviço funciona, mas é limitado. Crie uma conta grátis,
-            copie seu token e cole abaixo — ele fica salvo{" "}
-            <strong className="text-foreground">na sua conta</strong>, então ao entrar
-            em qualquer dispositivo ele já vem preenchido e ativo. O painel
-            atualiza a cada <strong className="text-foreground">15 segundos</strong>.
+            . No modo CVM/B3, a BRAPI permanece adormecida, mesmo com token salvo.
+            Sua chave fica guardada na conta para uso ao escolher “Retomar provedores anteriores”.
           </p>
 
 
@@ -162,11 +160,11 @@ function SettingsPage() {
           </div>
 
           <p className="mt-4 text-xs text-muted-foreground">
-            Dica: se preferir não usar token pessoal, você pode deixar em branco —
-            o painel continuará funcionando com o limite público da brapi.
+            Manter uma chave aqui não reativa a BRAPI no modo público.
           </p>
         </section>
 
+        <PublicMarketDataPanel />
         <DataProvidersSettings />
 
         <BrokersPanel />

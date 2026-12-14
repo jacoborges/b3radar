@@ -174,6 +174,7 @@ export function useLiveQuotes(tickers: string[]): LiveQuotesMap {
   // Modo híbrido: BRAPI + fontes alternativas configuradas em Ajustes.
   const call = async ({ data }: { data: { tickers: string[]; token?: string } }) => {
     const res = await brapiCall({ data });
+    if (res.publicMode) return res;
     recordUsage({ brapi: res.requests ?? 0 });
     const got = new Set(res.quotes.map((q) => q.ticker.toUpperCase()));
     try {

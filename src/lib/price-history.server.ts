@@ -8,7 +8,7 @@ export interface PriceYear {
 
 export interface PriceHistoryResult {
   anos: PriceYear[];
-  fonte: "yahoo" | null;
+  fonte: "yahoo" | "b3" | null;
   error: string | null;
 }
 

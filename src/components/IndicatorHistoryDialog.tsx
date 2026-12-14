@@ -376,7 +376,7 @@ export function HistoryChartButton({ ticker, kind, historico, label }: Props) {
             </div>
           )}
 
-          <p className="text-[11px] text-muted-foreground">Fonte: {FONTES[kind]}</p>
+          <p className="text-[11px] text-muted-foreground">Fonte: {data?.fonte === "b3" && needsPrice ? "B3 · pregões importados, preços não ajustados; cobertura parcial não representa o ano completo" : FONTES[kind]}</p>
         </DialogContent>
       </Dialog>
     </>
