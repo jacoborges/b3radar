@@ -30,7 +30,7 @@ export const getPublicMarketData = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ ticker }).parse(d))
   .handler(async ({ data, context }) => {
     const { issuerPeriods, quoteHistory, publicMode } = await import("./public-market.server");
-    const start = `${new Date().getUTCFullYear() - 11}-01-01`,
+    const start = "1986-01-01",
       end = new Date().toISOString().slice(0, 10);
     const [financial, quotes, enabled] = await Promise.all([
       issuerPeriods(context.supabase, data.ticker),

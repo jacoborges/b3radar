@@ -184,7 +184,7 @@ export async function issuerPeriods(client: Client, ticker: string) {
       .from("cvm_accounts")
       .select("*")
       .eq("cnpj", issuer.cnpj)
-      .gte("period_end", `${new Date().getUTCFullYear() - 11}-01-01`)
+      .gte("period_end", "2010-01-01")
       .in("account", [
         "1.01",
         "1.01.01",
@@ -215,7 +215,7 @@ export async function issuerPeriods(client: Client, ticker: string) {
       .from("cvm_accounts")
       .select("*")
       .eq("cnpj", issuer.cnpj)
-      .gte("period_end", `${new Date().getUTCFullYear() - 11}-01-01`)
+      .gte("period_end", "2010-01-01")
       .or(
         "description.ilike.%imobilizado%,description.ilike.%deprecia%,description.ilike.%despesas financeiras%",
       )
@@ -433,10 +433,12 @@ export async function publicValuation(client: Client, ticker: string) {
       "BRAPI adormecida. Capital, composição de classes e premissas não confirmadas não são estimados. DFP anual; preços B3 não ajustados.",
     derivacoes: [],
     errorCode: p ? null : ("sem-demonstracoes" as const),
-    setorFinanceiro: /financeir|bancos|seguros|previd[eê]ncia/i.test(
-      (await import("./stocks-fundamentus.json")).default.find((r) => r.t === ticker)?.s ?? "",
+    setorFinanceiro: (await import("./valuation-ddm")).isSetorFinanceiroNome(
+      (await import("./stocks-fundamentus.json")).default.find((r) => r.t === ticker)?.s,
     ),
-    error: p ? null : "Importe o demonstrativo anual CVM na ficha do ativo ou em Ajustes.",
+    error: p
+      ? "Demonstrações CVM disponíveis na ficha. O FCD aguarda capital e quantidade de ações confirmados; não será calculado com valores estimados."
+      : "Importe o demonstrativo anual CVM na ficha do ativo ou em Ajustes.",
   };
 }
 export async function mergePublicList(

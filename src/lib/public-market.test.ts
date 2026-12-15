@@ -113,6 +113,21 @@ describe("official public market data", () => {
     expect(financialPeriods([quarter, cumulative])[0]?.lucro).toBe(200);
     expect(financialPeriods([quarter, cumulative])[0]?.start).toBe("2024-01-01");
   });
+  it("uses explicit CVM cash-flow accounts without inventing unavailable inputs", () => {
+    const rows = [
+      {
+        ...account("DFC_MI", "6.02.04", -44285000),
+        description: "Adições no imobilizado e intangível",
+      },
+      { ...account("DFC_MI", "6.01.01.03", 24720000), description: "Depreciação e Amortização" },
+      { ...account("DRE", "3.06.02", -1103959000), description: "Despesas Financeiras" },
+    ];
+    const p = financialPeriods([...rows, rows[0]!])[0]!;
+    expect(p.capex).toBe(44285000);
+    expect(p.depreciacao).toBe(24720000);
+    expect(p.despesaFinanceira).toBe(1103959000);
+    expect(financialPeriods([account("DRE", "3.01", 1)])[0]?.capex).toBeNull();
+  });
   it("summarizes actual imported prices only", () => {
     expect(
       annualPriceSummary([
@@ -150,7 +165,10 @@ describe("official public market data", () => {
       publicMode(client({ error: { message: "failed" } }) as never, "u"),
     ).rejects.toThrow("preferência");
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
   it("streams selected zip members and ignores unrelated files", async () => {
     const bytes = zipSync({
       "records.txt": strToU8("first\nsecond\n"),
@@ -189,5 +207,19 @@ describe("official public market data", () => {
         50,
       ),
     ).rejects.toThrow("limite seguro");
+  });
+  it("terminates a stalled response instead of leaving import running forever", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", async () => new Response(new ReadableStream({ start() {} })));
+    const check = expect(
+      zipLines(
+        "https://official",
+        () => true,
+        () => {},
+        8_000_000,
+      ),
+    ).rejects.toThrow("prazo seguro");
+    await vi.advanceTimersByTimeAsync(15000);
+    await check;
   });
 });

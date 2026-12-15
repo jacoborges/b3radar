@@ -29,6 +29,8 @@ export function PublicMarketDataPanel({ ticker: fixedTicker }: { ticker?: string
     [end, setEnd] = useState(""),
     [message, setMessage] = useState("");
   const t = fixedTicker ?? selected;
+  const [priceYear, setPriceYear] = useState(""),
+    [priceOffset, setPriceOffset] = useState(0);
   const accountsFn = useServerFn(getCvmStatementAccounts);
   const [statement, setStatement] = useState<{ report: "DFP" | "ITR"; date: string } | null>(null),
     [offset, setOffset] = useState(0);
@@ -49,6 +51,11 @@ export function PublicMarketDataPanel({ ticker: fixedTicker }: { ticker?: string
     enabled: !!t,
     staleTime: 60000,
   });
+  const priceYears = [...new Set((data.data?.quotes ?? []).map((q) => q.date.slice(0, 4)))]
+    .sort()
+    .reverse();
+  const selectedPriceYear = priceYears.includes(priceYear) ? priceYear : (priceYears[0] ?? "");
+  const priceRows = (data.data?.quotes ?? []).filter((q) => q.date.startsWith(selectedPriceYear));
   const invalidate = async () => {
     await qc.invalidateQueries({
       predicate: (q) =>
@@ -268,6 +275,70 @@ export function PublicMarketDataPanel({ ticker: fixedTicker }: { ticker?: string
                   {data.data.quotes[data.data.quotes.length - 1]!.date}.{" "}
                   <span className="text-muted-foreground">Histórico, não tempo real.</span>
                 </div>
+              )}
+              {!!data.data.quotes.length && (
+                <details className="rounded-lg border border-border/60 p-3">
+                  <summary className="cursor-pointer text-sm font-medium">
+                    Ver preços históricos
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <Label htmlFor={`quote-year-${t}`}>Ano dos preços históricos</Label>
+                    <select
+                      id={`quote-year-${t}`}
+                      className="w-full rounded-md border border-border bg-background p-2 text-sm"
+                      value={selectedPriceYear}
+                      onChange={(e) => {
+                        setPriceYear(e.target.value);
+                        setPriceOffset(0);
+                      }}
+                    >
+                      {priceYears.map((y) => (
+                        <option key={y} value={y}>
+                          {y}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="max-h-80 overflow-auto">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr>
+                            <th className="p-2 text-left">Data do pregão</th>
+                            <th className="p-2 text-right">Fechamento B3 não ajustado</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {priceRows.slice(priceOffset, priceOffset + 50).map((q) => (
+                            <tr key={q.date} className="border-t border-border/40">
+                              <td className="p-2">{q.date}</td>
+                              <td className="p-2 text-right">{money(q.close)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={!priceOffset}
+                        onClick={() => setPriceOffset(Math.max(0, priceOffset - 50))}
+                      >
+                        Preços anteriores
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={priceOffset + 50 >= priceRows.length}
+                        onClick={() => setPriceOffset(priceOffset + 50)}
+                      >
+                        Próximos preços
+                      </Button>
+                      <span className="text-xs text-muted-foreground">
+                        {priceRows.length} pregões importados em {selectedPriceYear}
+                      </span>
+                    </div>
+                  </div>
+                </details>
               )}
               {!!data.data.periods.length && (
                 <div className="overflow-x-auto">

@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   getTickerFundamentus,
@@ -17,6 +18,7 @@ export interface UseTickerFundamentalsResult {
 export function useTickerFundamentals(
   ticker: string | null,
 ): UseTickerFundamentalsResult {
+  const queryClient = useQueryClient();
   const call = useServerFn(getTickerFundamentus);
   const t = ticker ?? "";
 
@@ -31,6 +33,13 @@ export function useTickerFundamentals(
     refetchOnReconnect: false,
     retry: 1,
   });
+
+  useEffect(() => {
+    if (q.data?.fonte === "cvm") {
+      void queryClient.invalidateQueries({ queryKey: ["public-market", t] });
+      void queryClient.invalidateQueries({ queryKey: ["stocks-all"] });
+    }
+  }, [q.data?.fonte, q.data?.updatedAt, queryClient, t]);
 
   return {
     data: q.data ?? null,

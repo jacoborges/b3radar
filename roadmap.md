@@ -39,13 +39,13 @@
 - [x] Adicionar Atualizar na tela principal e buscar carteiras antes dos ativos filtrados, sem o limite total do polling.
 - [x] Propagar preços pelo cache compartilhado e testar prioridade e cobertura dos lotes.
 - [x] Validar o botão na tela principal autenticada e navegação para a Carteira.
-- [ ] Confirmar novas cotações e sincronização real: bloqueado pela resposta da brapi de token inválido ou sem permissão.
+- [x] Confirmar fechamentos e sincronização real pelo cache compartilhado B3; BRAPI preservada e adormecida no modo público.
 # Dados macro e novas fontes
 - [x] Corrigir importação travada, preencher indicadores oficiais e validar atualização e histórico na página autenticada (24 séries preenchidas; risco-país disponível na fonte até julho/2024).
 - [x] Catálogo e histórico macro (Banco Central SGS, Focus, Ipeadata) no banco e página Dados Macroeconômicos.
 - [x] Selic, risco-país e Focus alimentando FCD e DDM/Gordon.
 - [x] Confirmar importação das séries SGS com dados salvos e gráficos na página autenticada.
-- [ ] Yahoo/COTAHIST como fonte paralela de cotações e Fundamentus como cruzamento de fundamentos (próxima etapa).
+- [x] COTAHIST integrado com histórico anual em lotes mensais e fechamento diário; Fundamentus preservado como complemento dos fundamentos CVM.
 - [ ] Atualização diária agendada (hoje atualiza ao abrir a página quando os dados têm mais de 12h).
 # Grupos na Inteligência de proventos
 - [x] Marcador de grupos à esquerda do ticker em cada linha da Inteligência de proventos, com popover para associar/criar grupos e persistência na conta.
@@ -72,7 +72,7 @@
 - [ ] Integrar CDS 5 anos, S&P Brazil BMI/40, Dow Jones Brazil Titans 20 ADR, DDI, curva DI, volatilidade implícita do real e ratings atuais: dependem de fontes externas confirmadas, algumas licenciadas; exibidos como indisponíveis com links de consulta, sem valores inventados.
 
 # Fontes públicas CVM/B3
-- [ ] Implementar coleta limitada e armazenamento de históricos oficiais.
-- [ ] Integrar preços, fundamentos e valuation; preservar BRAPI adormecida.
-- [ ] Mostrar importação, cobertura e históricos na ficha do ativo.
-- [ ] Testar cálculos, importação e interface.
+- [x] Coleta limitada e armazenamento de preços B3 e contas DFP/ITR com versões preservadas.
+- [x] Preços oficiais compartilhados; consultas BRAPI adormecidas; fundamentos CVM nas listas e ficha, insumos no valuation sem estimar capital ausente.
+- [x] Importação anual B3 em lotes mensais com interrupção/retomada; cobertura, datas e demonstrações completas na ficha e em Ajustes.
+- [x] Importações reais: 251 pregões de 2024, DFP 2024 e 945 contas ITR 2025. Interface conectada conferida em desktop/celular; testes de regras passaram.
