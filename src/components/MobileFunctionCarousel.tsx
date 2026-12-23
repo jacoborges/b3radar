@@ -28,8 +28,8 @@ interface GestureState {
   itemIndex: number | null;
 }
 
-export function MobileFunctionCarousel({ items }: { items: MobileFunctionItem[] }) {
-  const [current, setCurrent] = useState(0);
+export function MobileFunctionCarousel({ items, initialIndex = 0 }: { items: MobileFunctionItem[]; initialIndex?: number }) {
+  const [current, setCurrent] = useState(initialIndex);
   const [offset, setOffset] = useState(0);
   const [holding, setHolding] = useState(false);
   const gesture = useRef<GestureState | null>(null);

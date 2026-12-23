@@ -107,6 +107,26 @@ body:has(.chart-screen, .stock-detail-screen) {
   display: grid;
   place-items: center;
 }
+.mobile-function-dock {
+  display: none;
+}
+@media (max-width: 767px), (pointer: coarse) and (max-height: 767px) and (max-width: 1023px) {
+  .mobile-function-dock {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 60;
+    padding: 6px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    background: var(--background);
+    border-top: 1px solid var(--border);
+  }
+  body:has(> .mobile-function-dock) {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  [role="dialog"]:has(> .mobile-function-dock) {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+}
 @media (max-width: 767px), (pointer: coarse) and (max-height: 767px) and (max-width: 1023px) {
   .stock-detail-screen {
     inset: 0;

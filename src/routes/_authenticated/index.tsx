@@ -1,6 +1,6 @@
 import { Gauge, ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { listPortfolios } from "@/lib/portfolio.functions";
 import { ProviderUsageLine, PROVIDER_LABEL } from "@/components/ProviderUsageLine";
@@ -66,7 +66,6 @@ import { DebtSemaphore } from "@/components/DebtSemaphore";
 import { StockDetailModal } from "@/components/StockDetailModal";
 import { stocksQueryOptions, useAllStocks } from "@/hooks/use-all-stocks";
 import { AccountControls } from "@/components/AccountControls";
-import { MobileFunctionCarousel, type MobileFunctionItem } from "@/components/MobileFunctionCarousel";
 
 
 import { useLiveQuotes } from "@/hooks/use-live-quotes";
@@ -120,7 +119,6 @@ export const Route = createFileRoute("/_authenticated/")({
 type Tipo = "ALL" | "ON" | "PN" | "UNIT";
 
 function HomePage() {
-  const navigate = useNavigate();
   const { stocks: STOCKS, sectors: SECTORS, fonte, updatedAt, error: dataError } = useAllStocks();
   const [search, setSearch] = useState("");
   const [baseColumns] = useStockColumns();
@@ -233,16 +231,6 @@ function HomePage() {
     }
   };
 
-  const mobileFunctions: MobileFunctionItem[] = [
-    { id: "busca-avancada", label: "Busca", icon: Search, onSelect: () => { void navigate({ to: "/busca-avancada" }); } },
-    { id: "atualizar", label: refreshing ? "Atualizando" : "Atualizar", icon: RefreshCw, onSelect: refreshPrices, disabled: refreshing },
-    { id: "indices", label: "Índices", icon: Gauge, onSelect: () => { void navigate({ to: "/indices" }); } },
-    { id: "carteira", label: "Carteira", icon: Wallet, onSelect: () => { void navigate({ to: "/carteira" }); } },
-    { id: "proventos", label: "Proventos", icon: Coins, onSelect: () => { void navigate({ to: "/dividendos" }); } },
-    { id: "simulador", label: "Simulador", icon: LineChart, onSelect: () => { void navigate({ to: "/simulador" }); } },
-    { id: "ranking", label: "Ranking", icon: Trophy, onSelect: () => { void navigate({ to: "/ranking" }); } },
-    { id: "macro", label: "Macro", icon: Landmark, onSelect: () => { void navigate({ to: "/macro" }); } },
-  ];
 
   const filteredLive = useMemo<Stock[]>(() => {
     if (live.map.size === 0) return filtered;
@@ -341,6 +329,17 @@ function HomePage() {
               <div className="flex flex-wrap items-center justify-end gap-1.5 [&>*:first-child]:order-1 [&>*:last-child]:order-3">
                 <AccountControls />
                 <Button
+                  variant="outline"
+                  size="sm"
+                  className="order-2 shrink-0 gap-1.5 md:hidden"
+                  disabled={refreshing}
+                  onClick={refreshPrices}
+                  aria-label="Atualizar cotações"
+                >
+                  <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                  <span>{refreshing ? "Atualizando" : "Atualizar"}</span>
+                </Button>
+                <Button
                   asChild
                   variant="outline"
                   size="sm"
@@ -409,10 +408,6 @@ function HomePage() {
                 setGrahamOnly={setGrahamOnly}
               />
               <StockSortSelect />
-          </div>
-
-          <div className="mt-3 md:hidden">
-            <MobileFunctionCarousel items={mobileFunctions} />
           </div>
 
           <div className="mt-3 hidden flex-wrap items-center justify-end gap-2 md:flex">
