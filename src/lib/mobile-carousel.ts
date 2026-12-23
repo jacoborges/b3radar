@@ -3,7 +3,7 @@ export const CAROUSEL_TAP_TOLERANCE_PX = 10;
 
 export type CarouselGesture = "tap" | "settle" | "cancel";
 
-/** O movimento inicia imediatamente; só um toque curto sem arrasto seleciona. */
+/** O movimento inicia imediatamente; arrastos concluídos selecionam ao soltar. */
 export function carouselGesture(dragged: boolean, elapsedMs: number, distancePx: number): CarouselGesture {
   if (dragged || distancePx > CAROUSEL_TAP_TOLERANCE_PX) return "settle";
   if (elapsedMs < CAROUSEL_TAP_MAX_MS) return "tap";
@@ -15,11 +15,17 @@ export function wrapCarouselIndex(index: number, length: number): number {
   return ((index % length) + length) % length;
 }
 
-/** Ao soltar, centraliza o item mais próximo sem disparar sua função. */
+/** Ao soltar, encontra o item mais próximo para centralizar e abrir. */
 export function carouselReleaseIndex(current: number, deltaPx: number, spacingPx: number, length: number): number {
   if (length <= 0 || spacingPx <= 0) return current;
   const steps = Math.round(-deltaPx / spacingPx);
   return wrapCarouselIndex(current + steps, length);
+}
+
+/** Só um arrasto concluído abre automaticamente; cancelamentos nunca selecionam. */
+export function carouselReleaseSelection(kind: CarouselGesture, current: number, deltaPx: number, spacingPx: number, length: number): number | null {
+  if (kind !== "settle" || length <= 0 || spacingPx <= 0) return null;
+  return carouselReleaseIndex(current, deltaPx, spacingPx, length);
 }
 
 /** Distância visual mais curta em um carrossel circular. */

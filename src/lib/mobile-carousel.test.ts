@@ -4,6 +4,7 @@ import {
   carouselGesture,
   carouselRelativeIndex,
   carouselReleaseIndex,
+  carouselReleaseSelection,
   wrapCarouselIndex,
 } from "./mobile-carousel";
 
@@ -18,8 +19,9 @@ describe("Gestos do carrossel móvel", () => {
     expect(carouselGesture(false, 1, 11)).toBe("settle");
   });
 
-  it("arrastar e retornar ao ponto inicial não abre uma função", () => {
+  it("arrastar e retornar ao ponto inicial seleciona a função central ao soltar", () => {
     expect(carouselGesture(true, 80, 0)).toBe("settle");
+    expect(carouselReleaseSelection("settle", 3, 0, 112, 8)).toBe(3);
   });
 
   it("um toque prolongado e parado não abre uma função", () => {
@@ -28,6 +30,18 @@ describe("Gestos do carrossel móvel", () => {
 });
 
 describe("Centralização ao soltar", () => {
+  it("seleciona automaticamente a função mais próxima depois do arrasto", () => {
+    expect(carouselReleaseSelection("settle", 0, -110, 112, 8)).toBe(1);
+    expect(carouselReleaseSelection("settle", 0, 110, 112, 8)).toBe(7);
+    expect(carouselReleaseSelection("settle", 3, -230, 112, 8)).toBe(5);
+  });
+
+  it("não abre automaticamente em gesto cancelado, rolagem vertical ou sem funções", () => {
+    expect(carouselReleaseSelection("cancel", 0, -110, 112, 8)).toBeNull();
+    expect(carouselReleaseSelection("tap", 0, 0, 112, 8)).toBeNull();
+    expect(carouselReleaseSelection("settle", 0, -110, 112, 0)).toBeNull();
+  });
+
   it("para no item mais próximo e não ultrapassa as extremidades porque o carrossel é circular", () => {
     expect(carouselReleaseIndex(0, -110, 112, 8)).toBe(1);
     expect(carouselReleaseIndex(0, 110, 112, 8)).toBe(7);

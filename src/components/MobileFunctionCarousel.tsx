@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   CAROUSEL_TAP_TOLERANCE_PX,
   carouselGesture,
-  carouselReleaseIndex,
+  carouselReleaseSelection,
   carouselRelativeIndex,
 } from "@/lib/mobile-carousel";
 
@@ -81,9 +81,8 @@ export function MobileFunctionCarousel({ items }: { items: MobileFunctionItem[] 
       ? "cancel"
       : carouselGesture(active.dragged, performance.now() - active.startedAt, Math.hypot(dx, dy));
     suppressClick.current = gestureKind !== "tap";
-    if (gestureKind === "settle") {
-      setCurrent(index => carouselReleaseIndex(index, dx, ITEM_SPACING_PX, items.length));
-    }
+    const releasedIndex = carouselReleaseSelection(gestureKind, current, dx, ITEM_SPACING_PX, items.length);
+    if (releasedIndex !== null) setCurrent(releasedIndex);
     if (gestureKind === "tap" && active.itemIndex !== null) selectItem(active.itemIndex);
     suppressClick.current = true;
     gesture.current = null;
@@ -91,6 +90,10 @@ export function MobileFunctionCarousel({ items }: { items: MobileFunctionItem[] 
     setOffset(0);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (releasedIndex !== null) {
+      const item = items[releasedIndex];
+      if (item && !item.disabled) item.onSelect();
     }
   };
 
