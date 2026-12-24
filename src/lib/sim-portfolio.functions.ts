@@ -131,9 +131,8 @@ export const addSimLot = createServerFn({ method: "POST" })
     const price = await resolveSimPurchasePrice(data.price, async () => {
       const { publicMode } = await import("./public-market.server");
       if (await publicMode(context.supabase, context.userId)) {
-        const { data: quote } = await context.supabase.from("b3_daily_quotes").select("date,close").eq("ticker", data.ticker).eq("date", data.boughtAt).maybeSingle();
-        if (!quote) throw new Error("Importe o pregão B3 dessa data ou informe o preço manualmente; nenhum outro dia será usado.");
-        return {price:quote.close,date:quote.date};
+        const { fetchOfficialClose } = await import("./official-close.server");
+        return fetchOfficialClose(context.supabase, data.ticker, data.boughtAt);
       }
       const { fetchHistoricalClose } = await import("./historical-close.server");
       return fetchHistoricalClose(data.ticker, data.boughtAt);

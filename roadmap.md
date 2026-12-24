@@ -33,6 +33,7 @@
 - [x] Testar cálculos e validar o fluxo autenticado de compra, venda e histórico.
 
 # Simulador: fechamento automático
+- [x] Restaurar busca automática B3 por data exata com alternativa mensal; 29 testes passaram, TAEE4 em 23/12/2025 importou R$ 13,62 e calculou R$ 13.620,00 por 1.000 ações no navegador. Domingo sem cotação foi rejeitado; simulação de teste removida e A1 preservada.
 - [x] Buscar fechamento histórico para compras sem preço manual e exibir falhas sem gravar preço incorreto.
 - [x] Testar prioridade manual e fechamento por data; validar compra autenticada.
 

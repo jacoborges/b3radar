@@ -248,34 +248,43 @@ export async function importOfficial(
         ? `B3_MONTH:${ticker}:${date.slice(0, 7)}`
         : `${report}:${issuer?.cnpj ?? ticker}:${year}`;
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
-  const { data: prior } = await admin
+  const { data: prior, error: priorError } = await admin
     .from("market_imports")
     .select("*")
     .eq("scope", scope)
     .maybeSingle();
+  if (priorError) throw new Error("Não foi possível consultar o estado da importação oficial.");
   if (
     prior &&
     Date.now() - Date.parse(prior.updated_at) <
       (prior.status === "running" ? 60000 : prior.status === "error" ? 30 * 60000 : 12 * 3600000)
-  )
+  ) {
+    if (prior.status === "error")
+      throw new Error(prior.error ?? "A fonte oficial falhou recentemente. Tente novamente mais tarde.");
     return {
+      status: prior.status === "running" ? "running" as const : "complete" as const,
       rows: prior.row_count,
       message:
         prior.status === "running"
           ? "Importação já em andamento."
           : "Dados já importados; cache oficial preservado.",
     };
+  }
   if (prior) {
-    const { data } = await admin
+    const { data, error } = await admin
       .from("market_imports")
       .update({ status: "running", updated_at: new Date().toISOString(), error: null })
       .eq("scope", scope)
       .eq("updated_at", prior.updated_at)
       .select("scope");
-    if (!data?.length) return { rows: 0, message: "Importação já em andamento." };
+    if (error) throw new Error("Não foi possível iniciar a importação oficial.");
+    if (!data?.length) return { status: "running" as const, rows: 0, message: "Importação já em andamento." };
   } else {
     const { error } = await admin.from("market_imports").insert({ scope, source: report });
-    if (error) return { rows: 0, message: "Importação já em andamento." };
+    if (error) {
+      if (error.code === "23505") return { status: "running" as const, rows: 0, message: "Importação já em andamento." };
+      throw new Error("Não foi possível iniciar a importação oficial.");
+    }
   }
   try {
     let rows: object[] = [];
@@ -351,7 +360,7 @@ export async function importOfficial(
       const { error } = await admin.from(table).upsert(rows.slice(i, i + 200) as never);
       if (error) throw new Error("Não foi possível gravar os dados oficiais.");
     }
-    await admin
+    const { error: completionError } = await admin
       .from("market_imports")
       .update({
         status: "complete",
@@ -360,7 +369,8 @@ export async function importOfficial(
         updated_at: new Date().toISOString(),
       })
       .eq("scope", scope);
-    return { rows: rows.length, message: `${rows.length} registros oficiais importados.` };
+    if (completionError) throw new Error("Os dados foram gravados, mas não foi possível confirmar a conclusão da importação.");
+    return { status: "complete" as const, rows: rows.length, message: `${rows.length} registros oficiais importados.` };
   } catch (e) {
     const message = e instanceof Error ? e.message : "Fonte indisponível.";
     await admin
