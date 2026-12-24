@@ -9,6 +9,7 @@ export type { TickerProventosResult };
 
 const inputSchema = z.object({
   ticker: z.string().trim().min(4).max(7).toUpperCase(),
+  storedOnly: z.boolean().optional(),
 });
 
 const batchInputSchema = z.object({
@@ -52,13 +53,17 @@ export const getTickerProventos = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<TickerProventosResult> => {
     setResponseHeader(
       "cache-control",
-      "public, s-maxage=3600, stale-while-revalidate=86400",
+      data.storedOnly ? "no-store" : "public, s-maxage=3600, stale-while-revalidate=86400",
     );
     const { readCachedTicker, refreshOneTicker } = await import(
       "./proventos-cache.server"
     );
-    const cached = await readCachedTicker(data.ticker, SIX_HOURS);
+    const cached = await readCachedTicker(data.ticker, data.storedOnly ? Infinity : SIX_HOURS);
     if (cached) return cached;
+    if (data.storedOnly) return {
+      historico: null, historicoCompleto: null, provisionados: null, fonte: null,
+      error: "Histórico completo ainda não disponível no app. Atualize os proventos na ficha do ativo.",
+    };
     return refreshOneTicker(data.ticker);
   });
 

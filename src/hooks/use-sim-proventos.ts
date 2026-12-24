@@ -32,12 +32,12 @@ export function useSimProventos(tickers: string[]): UseSimProventosResult {
   const results = useQueries({
     queries: list.map((ticker) => ({
       queryKey: ["proventos", ticker],
-      queryFn: () => callProventos({ data: { ticker } }),
-      staleTime: ONE_DAY,
+      queryFn: () => callProventos({ data: { ticker, storedOnly: true } }),
+      staleTime: 0,
       gcTime: ONE_DAY * 7,
-      refetchOnMount: false,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
+      refetchOnMount: "always" as const,
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
       retry: 1,
     })),
   });
@@ -51,18 +51,18 @@ export function useSimProventos(tickers: string[]): UseSimProventosResult {
     });
     return map;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [list, results.map((r) => r.dataUpdatedAt).join("|")]);
+  }, [list, results.map((r) => `${r.dataUpdatedAt}|${r.errorUpdatedAt}`).join("|")]);
 
   const errors = useMemo(() => {
     const out: string[] = [];
     results.forEach((r, i) => {
       const data = r.data as TickerProventosResult | undefined;
       if (data?.error) out.push(`${list[i]}: ${data.error}`);
-      else if (r.error) out.push(`${list[i]}: falha ao consultar B3`);
+      else if (r.error) out.push(`${list[i]}: falha ao consultar o histórico salvo no app`);
     });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [list, results.map((r) => r.dataUpdatedAt).join("|")]);
+  }, [list, results.map((r) => `${r.dataUpdatedAt}|${r.errorUpdatedAt}`).join("|")]);
 
   return {
     byTicker,

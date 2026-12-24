@@ -254,7 +254,7 @@ function SimuladorPage() {
             <RefreshCw
               className={`h-3.5 w-3.5 ${proventos.isFetching ? "animate-spin" : ""}`}
             />
-            Atualizar histórico
+            Atualizar proventos
           </Button>
         </div>
       </header>
@@ -617,8 +617,16 @@ function PositionCard({
 
           <div>
             <h4 className="mb-1 text-xs font-semibold">
-              Proventos recebidos desde a compra
+              Proventos desde a compra
             </h4>
+            <p className="mb-2 text-xs text-muted-foreground">
+              Histórico completo já disponível no app para {pos.ticker}. Apenas pagamentos datados até hoje entram no retorno.
+            </p>
+            {(pos.proventosAReceber > 0 || pos.proventosSemData > 0) && (
+              <p className="mb-2 text-xs text-muted-foreground">
+                A receber: {brl(pos.proventosAReceber)} · Pagamento não informado: {brl(pos.proventosSemData)}
+              </p>
+            )}
             {pos.eventos.length === 0 ? (
               <p className="text-xs text-muted-foreground">
                 Nenhum provento com data com posterior à compra.
@@ -631,6 +639,7 @@ function PositionCard({
                       <th className="py-1 text-left font-medium">Tipo</th>
                       <th className="py-1 text-left font-medium">Data com</th>
                       <th className="py-1 text-left font-medium">Pagamento</th>
+                      <th className="py-1 text-left font-medium">Situação</th>
                       <th className="py-1 text-right font-medium">R$/ação</th>
                       <th className="py-1 text-right font-medium">Qtd.</th>
                       <th className="py-1 text-right font-medium">Total</th>
@@ -639,12 +648,13 @@ function PositionCard({
                   <tbody>
                     {pos.eventos.map((e) => (
                       <tr
-                        key={`${e.tipo}-${e.dataCom}-${e.valorPorAcao}`}
+                        key={`${e.tipo}-${e.dataCom}-${e.valorPorAcao}-${e.dataPagamento ?? ""}`}
                         className="border-b border-border/30"
                       >
                         <td className="py-1">{e.tipo}</td>
                         <td className="py-1">{e.dataCom}</td>
                         <td className="py-1">{e.dataPagamento ?? "—"}</td>
+                        <td className="py-1">{e.status}</td>
                         <td className="py-1 text-right">
                           {e.valorPorAcao.toLocaleString("pt-BR", {
                             minimumFractionDigits: 4,

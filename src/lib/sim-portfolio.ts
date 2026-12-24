@@ -22,6 +22,7 @@ export interface ProventoRecebido {
   dataCom: string;
   dataPagamento: string | null;
   ano: number;
+  status: "Recebido" | "A receber" | "Pagamento não informado";
 }
 
 export interface AjusteQuantidade {
@@ -44,6 +45,8 @@ export interface SimPosition {
   ganhoCapital: number | null;
   ganhoCapitalPct: number | null;
   proventos: number;
+  proventosAReceber: number;
+  proventosSemData: number;
   yieldOnCost: number | null;
   retornoTotal: number | null;
   retornoTotalPct: number | null;
@@ -136,6 +139,7 @@ export function simularTicker(
           dataCom,
           dataPagamento: ev.dataPagamento,
           ano: anoDe(ev.dataPagamento, dataCom),
+          status: !ev.dataPagamento ? "Pagamento não informado" : ev.dataPagamento > hoje ? "A receber" : "Recebido",
         });
         continue;
       }
@@ -166,7 +170,7 @@ export function simularTicker(
   // Agrupa proventos idênticos (mesmo evento em lotes diferentes).
   const merged = new Map<string, ProventoRecebido>();
   for (const p of recebidos) {
-    const key = `${p.tipo}|${p.dataCom}|${p.valorPorAcao}`;
+    const key = `${p.tipo}|${p.dataCom}|${p.valorPorAcao}|${p.dataPagamento ?? ""}`;
     const prev = merged.get(key);
     if (prev) {
       prev.quantidade += p.quantidade;
@@ -180,7 +184,9 @@ export function simularTicker(
     (b.dataPagamento ?? b.dataCom).localeCompare(a.dataPagamento ?? a.dataCom),
   );
 
-  const proventos = eventosProventos.reduce((s, p) => s + p.total, 0);
+  const proventos = eventosProventos.filter(p => p.status === "Recebido").reduce((s, p) => s + p.total, 0);
+  const proventosAReceber = eventosProventos.filter(p => p.status === "A receber").reduce((s, p) => s + p.total, 0);
+  const proventosSemData = eventosProventos.filter(p => p.status === "Pagamento não informado").reduce((s, p) => s + p.total, 0);
   const valorMercado =
     precoAtual != null ? precoAtual * quantidadeAtual : null;
   const ganhoCapital = valorMercado != null ? valorMercado - investido : null;
@@ -200,6 +206,8 @@ export function simularTicker(
         ? (ganhoCapital / investido) * 100
         : null,
     proventos,
+    proventosAReceber,
+    proventosSemData,
     yieldOnCost: investido > 0 ? (proventos / investido) * 100 : null,
     retornoTotal,
     retornoTotalPct:
@@ -254,6 +262,7 @@ export function proventosPorAno(posicoes: SimPosition[]): AnoResumo[] {
   const map = new Map<number, number>();
   for (const p of posicoes) {
     for (const e of p.eventos) {
+      if (e.status !== "Recebido") continue;
       map.set(e.ano, (map.get(e.ano) ?? 0) + e.total);
     }
   }
